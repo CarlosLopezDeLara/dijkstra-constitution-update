@@ -1,18 +1,23 @@
+---
+title: 'Dijkstra protocol parameters: specification for the constitution update, guardrails and initial settings'
+
+---
+
 # Dijkstra protocol parameters: specification for the constitution update, guardrails and initial settings
 
-**Status:** Draft v1.3
+**Status:** v2.0, aligned with the CAP-12 constitution amendment, draft v8
 **Authors:** Carlos Lopez de Lara (IOG), Aleksandr Vershilov (Tweag)
-**Date:** 2026-10-07
+**Date:** 2026-12-07
 **Supersedes:** [dijkstra-protocol-parameters-for-constitution-update](https://docs.google.com/document/d/1M649pDQtquYr4n5QBx_Q7vfzyFINQssN8Cpp553BGvA/edit?usp=sharing) (v0.2, 2026-09-01)
 **Audience:** Parameters Committee, HFWG, Civics Committee, IOG, Tweag
 
-This document specifies every protocol parameter that the Dijkstra hard fork (PV12) introduces as updatable, in the form the ledger will accept it, and frames the guardrails and initial values still to be agreed for each. It is written to serve three deliverables from one source:
+This document specifies every protocol parameter that the Dijkstra hard fork (PV12) introduces as updatable, in the form the ledger will accept it, with the guardrails agreed for each and the proposed initial settings. It serves three deliverables from one source:
 
 1. the **Constitution Update and Guardrail Appendix** governance action that must name each new parameter,
 2. the **guardrails script** that ships with that action, and
 3. the **initial settings** carried in Dijkstra genesis or set by the first parameter update after the hard fork.
 
-Section 5 says how to read the parameter tables. Sections 6 to 10 are descriptive: they record what the implementation and the upstream specifications define, and nothing more. Sections 11 and 12 are open, awaiting the guardrails and initial values the Parameters Committee agrees with the technical teams. Section 13 tracks the decisions still outstanding.
+Section 5 says how to read the parameter tables. Sections 6 to 10 are descriptive: they record what the implementation and the upstream specifications define, and nothing more. Section 11 reproduces the guardrails verbatim from the CAP-12 constitution amendment, draft v8 ([CAP-12](https://cap.intersectmbo.org/#/detail/12)). Section 12 gives the initial settings. Section 13 tracks the decisions still outstanding.
 
 ---
 
@@ -20,6 +25,7 @@ Section 5 says how to read the parameter tables. Sections 6 to 10 are descriptiv
 
 | Version | Date | Change |
 | :---- | :---- | :---- |
+| v2.0 | 2026-12-07 | **Aligned with CAP-12 draft v8.** **Section 11:** the per-parameter guardrail tables are replaced by the CAP-12 v8 text, reproduced verbatim by script, with a summary of the hard ranges; no value is pending. **Section 12:** initial settings for the Leios and pool-reward parameters; reference-script settings await the Parameters Committee. **Scope (Sections 4, 8, 10):** `minPoolMargin` activates at v12 and is in CAP-12; the six Peras parameters and the two reference-input fee parameters (keys 55 and 56, new in the ledger) activate at the intra-era v13 and are outside CAP-12. **Section 9:** the ledger now rejects a `maxPledgeLeverage` below 1. **Section 2:** the guardrails are now decided in the CAP-12 text, which this document reproduces. **Section 13:** open issues updated; `minPoolMargin`, Peras and guardrail values closed. Upstream re-checked on 2026-12-07: CIP-0164 unchanged since `a2cac180`; CIPs PR #1213 still open. |
 | v1.3 | 2026-10-07 | Aligns the document with cardano-ledger `master` (`0a72d43f59`) and the merged CIP-0164. **Peras (Section 10):** the six parameters merged in ledger PR #6067; names now the parameter-update names without the `pp` prefix (`perasMinCandidateBlockAge` and so on); update keys 49 to 54; groups NetworkGroup and SecurityGroup as implemented, not the TechnicalGroup previously expected; types corrected (`perasBootstrapRound` is `nil` or a 32-bit unsigned integer, `perasQuorumThresholdSafetyMargin` is a `unit_interval`); descriptions taken from the ledger; proposed defaults moved to Section 12. **Counts (Sections 4 and 5):** 21 parameters at keys 34 to 54. **Section 9:** `maxPledgeLeverage` is no longer the only nullable parameter. **Sections 11.2 and 11.3:** Peras names updated; PHF-01/02 named the wrong parameter. **CIP-0164 (Sections 6 and 13):** PR #1250 merged on 2026-09-15 as `a2cac180`; Tables 1 to 3 and the Table 3 note re-verified verbatim against it; line links repointed. **CDDL type column:** added to the parameter tables in Sections 6.3, 7.2, 8, 9 and 10, giving each parameter's CDDL type and the range it allows; Section 5 explains it. **Section 11.3, `maxRefScriptSizePerBlock`:** guardrails MRSB-01 to MRSB-07 added, matching the constitution draft; MRSB-05 classed (~) as a cross-parameter comparison. **Section 11.3, `maxRefScriptSizePerTx`:** guardrails MRST-01 to MRST-10 added, matching the constitution draft, including MRST-08 (must not be decreased). **Section 11.3, `maxRefScriptSizePerEndorserBlock`:** guardrails MRSEB-01 to MRSEB-07 added, matching the constitution draft. **Section 11.3, `refScriptCostStride`:** guardrails RSCS-01 to RSCS-07 added, matching the constitution draft. **Section 11.3, `refScriptCostMultiplier`:** guardrails RSCM-01 to RSCM-05 added, matching the constitution draft. **Section 11.3, `minFeeRefScriptCostPerByte`:** new MFRS-05 (must not be zero); the constitution update corrects the ratified spelling `minFeeRefScriptCoinsPerByte` (Sections 7.2 and 11.2). **Section 11.3, `minPoolMargin`:** guardrails MPM-01 to MPM-04 added, matching the constitution draft, conditional on Section 8. **Section 11.3, `maxPledgeLeverage`:** guardrails MPL-01 to MPL-05 added, matching the constitution draft: the full CIP-0050 range 1 to 10,000 when set, null explicitly allowed, no prescribed initial value. **Section 11.3, `leiosAnnouncementPeriodLength`:** LAPL-01 to LAPL-05 replace the earlier "0 to 5000 ms" row, matching the constitution draft: upper bound 5,000 ms kept; lower bound [PENDING] and positive. **Section 11.3, `leiosVotePeriodLength`:** LVPL-01 to LVPL-05 replace the earlier "0 to 20000 ms" row, matching the constitution draft: upper bound 20,000 ms kept, lower bound [PENDING]. LAPL-05 and LVPL-05 allow the timing parameters to be changed individually, each change evaluated against the other two. **Section 11.3, `leiosDiffusionPeriodLength`:** LDPL-01 to LDPL-05 replace the earlier rows, matching the constitution draft; the 2^32-1 ms upper bound is replaced by a [PENDING] one. **Section 11.3, `leiosCommitteeSize`:** LCS-01 to LCS-08 replace the earlier rows, matching the constitution draft; the stake-coverage rule is (x), and there is deliberately no (y) upper bound. **Section 11.3, `leiosQuorumStakeThreshold`:** LQST-01 to LQST-09 replace the earlier rows, matching the constitution draft: greater than 0.5 and lower than 1.0 (no longer "smaller or equal to 1"), a 0.6 to 0.9 "should" band; duplicate ID removed. **Section 11.3, `maxEndorserBlockReferencesSize`:** MEBRS-01 to MEBRS-06 replace the earlier row, matching the constitution draft; 1,000,000 bytes kept as the upper bound. **Section 11.3, `maxEndorserBlockTxsSize`:** MEBTS-01 to MEBTS-08 replace the earlier row, matching the constitution draft; 12,000,000 bytes kept as the upper bound; MEBTS-04 (at least `maxTxSize`) as a correctness rule and MEBTS-08 stating the usefulness floor. **Section 11.3, `maxEndorserBlockExecutionUnits[memory/steps]`:** MEBEU-M-01 to M-08 and MEBEU-S-01 to S-08 added, matching the constitution draft. **Linear Leios kill switch:** `maxEndorserBlockTxsSize` = 0 is the designated way to deactivate Linear Leios (MEBTS-02 and MEBTS-04 carry the exception, MEBTS-02 becomes (x)); the other timing and size floors stay positive. **Section 11.3, joint Linear Leios timing relations:** new LLS-01 to LLS-03 (R2, R5 and the pipeline bound), with a new LLS prefix in Section 11.2; LAPL-05, LVPL-05 and LDPL-05 refer to them. **Section 11.3, `poolRetireMaxEpoch`:** ratified PRME-02 amended to PRME-02a (y) must not be lower than 1, matching the Dijkstra ledger's new well-formedness check. **Section 11.4:** new, listing the terms the guardrails rely on, including the two the constitution update now defines (Leios Committee, Leios Certificate). **Section 11.3, PE-01:** typos corrected ("lenght", "a divisible"); meaning unchanged. **`minPoolCost`:** ratified MPC-03 deprecated and marked "MPC-03a: Deprecated", so that `minPoolCost` can be set to 0 once `minPoolMargin` provides the floor (Sections 8 and 11.3). **Pool economics, after review:** MPM-02 ("must not exceed 1.0") removed as redundant and MPM-03 to MPM-05 renumbered MPM-02 to MPM-04; MPL-04 reworded to "set in conjunction with `stakePoolTargetNum` and the prevailing `poolPledgeInfluence`", following the CIP-0050 author's comment. **Section 2 (Authority):** rewritten. The implementation decides names, keys, types and groups; the CIPs and ADR-9 decide semantics; this document decides guardrails and initial values; the constitution update follows this document. Previously the upstream specifications were said to win outright. **Metadata:** header version and date corrected, change log ordered newest first. |
 | v1.2 | 2026-09-21 | Added `perasQuorumThresholdSafetyMargin` parameter required for Peras security |
 | v1.1 | 2026-09-10 | Changes type of the `perasHealingFactor` parameter to reflect concrete bounded CDDL type |
@@ -33,9 +39,9 @@ Three sources bear on each parameter, and each decides a different thing:
 
 1. **The implementation decides the facts on chain.** cardano-ledger `master` and the Dijkstra CDDL fix each parameter's name, update key, type and governance groups. Where the implementation and a CIP disagree on any of these, this document follows the implementation, records the difference, and raises it on the CIP. CIP-0164 giving the timing parameters in seconds while the ledger carries milliseconds (open issue 2), and the Peras parameter set differing from CIP-0140's `Params` record (Section 10), are both cases of this.
 2. **The upstream specifications decide what each parameter means.** CIP-0164 for the nine Leios parameters, CIP-0023 for `minPoolMargin`, CIP-0050 for `maxPledgeLeverage`, and CIP-0140 for Peras. **The four reference-script parameters have no CIP.** Their upstream is ledger [ADR-9](https://github.com/IntersectMBO/cardano-ledger/blob/master/docs/adr/2024-08-14_009-refscripts-fee-change.md) (accepted, 2024-08-14), which plays the role a CIP plays elsewhere.
-3. **This document decides the guardrails and initial values** (Sections 11 and 12), as agreed by the Parameters Committee with the technical teams.
+3. **The CAP-12 constitution amendment decides the guardrails.** They were agreed through its public review, and Section 11 reproduces them verbatim. The initial settings in Section 12 are proposals to the Parameters Committee.
 
-**The constitution update follows this document.** Its parameter names, descriptions and guardrails must match the ones recorded here; a difference between the two is a defect in one of them, to be resolved rather than left standing.
+**This document follows the constitution amendment** for guardrails, and the constitution follows the implementation for names, keys, types and groups. A difference between this document and either is a defect, to be resolved rather than left standing.
 
 Anything this document notices about a parameter's definition, semantics or symbol is raised upstream, on the CIP or with the ledger team, rather than settled here. Alternative implementations hold delivery milestones against specification conformance, so a bound that encodes a reading neither the implementation nor its upstream specification states would break that equivalence.
 
@@ -70,24 +76,25 @@ And on naming:
 
 ## 4. Scope
 
-**What this table covers.** Dijkstra features that introduce a new updatable protocol parameter. See [cardano-node#6634](https://github.com/IntersectMBO/cardano-node/issues/6634) for the full era scope.
+**What this table covers.** Dijkstra features that introduce a new updatable protocol parameter. See [cardano-node#6634](https://github.com/IntersectMBO/cardano-node/issues/6634) for the full era scope and the activation of each feature.
 
-| Feature | New updatable params | Implementation status | Constitution change |
+| Feature | New updatable params | Activation | In CAP-12 |
 | :---- | :---- | :---- | :---- |
-| CIP-0164 Leios | 9 | `MERGED` (PR #6002, 2026-09-03) | **Yes** |
-| Reference script pricing and limits | 4 (active on Conway as hardcoded values) | `MERGED` | **Yes** |
-| CIP-0023 Fair Min Fees | 1 (`minPoolMargin`) | `MERGED`, logic `NOT STARTED`, activation at intra-era PV13 | Open, could defer to PV13 (Section 8) |
-| CIP-0050 Pledge Leverage | 1 (`maxPledgeLeverage`) | `MERGED` | **Yes** |
-| Peras (CIP-0140) | 6 (activation at intra-era PV13) | `MERGED` (PR #6067, 2026-09-28) | Open, could defer to PV13 (Section 10) |
-| Plutus V4 | Cost model entry only, no new parameter | `MERGED` | No |
+| CIP-0164 Leios | 9 | v12 | **Yes** |
+| Reference script pricing and limits | 4 (active on Conway as hardcoded values) | v12 (governable from the hard fork) | **Yes** |
+| CIP-0023 Fair Min Fees | 1 (`minPoolMargin`) | v12 | **Yes** |
+| CIP-0050 Pledge Leverage | 1 (`maxPledgeLeverage`) | v12 | **Yes** |
+| Peras (CIP-0140) | 6 | Intra-era v13 | No: separate amendment (Section 10.1) |
+| Fee function update, reference inputs | 2 | Intra-era v13 | No: separate amendment (Section 10.2) |
+| Plutus V4 | Cost model entry only, no new parameter | v12 | No |
 
-**Dijkstra introduces 21 new parameters in the code**, at parameter-update keys 34 to 54: the 9 Leios, the 4 reference-script, `minPoolMargin`, `maxPledgeLeverage` and the 6 Peras parameters. All 21 have to be in the code at PV12, whether or not they do anything yet, because the era's parameter set is fixed at the era boundary.
+**Dijkstra introduces 23 new parameters in the code**, at parameter-update keys 34 to 56. All are in the code at v12, whether or not they do anything yet, because the era's parameter set is fixed at the era boundary.
 
-**14 of the 21 need naming in the constitution ahead of the hard fork**: the 9 Leios, the 4 reference-script and `maxPledgeLeverage`. Those are live at PV12 and unusable until the constitution names them and defines guardrails for them.
+**15 are named in CAP-12**: the 9 Leios, the 4 reference-script parameters, `minPoolMargin` and `maxPledgeLeverage`. They are active at v12 and cannot be changed until the constitution names them and defines guardrails for them. CAP-12 also amends the guardrails of the existing `minFeeRefScriptCostPerByte`, `minPoolCost` and `poolRetireMaxEpoch`.
 
-**The other 7 could be deferred to a later constitution update**: `minPoolMargin` (Section 8) and the 6 Peras parameters (Section 10). Both activate at the intra-era PV13. Deferring their inclusion in the Constitution is an option, these parameters are inactive on PV12 so it could be beneficial to take the v12 to v13 window to analyse bounds, including the first chance to see Peras and Leios running together. **Both are still decisions to be made**.
+**The other 8 activate at the intra-era v13**: the 6 Peras parameters and the 2 reference-input fee parameters. Until a later amendment names them, PARAM-01 holds them at their genesis values.
 
-CIPs PR #1213 would add one or two more to every figure above if it merges (Section 6.2), may also come with PV13.
+CIPs PR #1213 would add one or two more parameters if it merges (Section 6.2).
 
 ---
 
@@ -97,7 +104,7 @@ Sections 6 to 9 use the same columns.
 
 **Two name columns.** The specification's name for the parameter, headed by whichever specification it comes from, and the ledger name. Appendix I must use the ledger name (Section 3), so that is what guardrails attach to.
 
-**Update key.** The integer a "Parameter Update" action carries; the action holds no name at all. All 21 of Dijkstra's new parameters have keys, 34 to 54.
+**Update key.** The integer a "Parameter Update" action carries; the action holds no name at all. All 23 of Dijkstra's new parameters have keys, 34 to 56.
 
 **Groups.** The governance groups the parameter belongs to.
 
@@ -105,7 +112,7 @@ Sections 6 to 9 use the same columns.
 
 **Unit on chain.** The unit the value carries in a governance action, which is not always the unit its specification uses. Differences are called out on the row. Fractions and ratios are carried as exact rationals rather than decimals. Bounds on them are conventionally written as decimals, as the ratified text does in TC-01, "*treasuryCut* must not be lower than 0.1 (10%)".
 
-**CDDL type (range).** The type the Dijkstra CDDL gives the parameter's entry in `protocol_param_update` (`eras/dijkstra/impl/cddl/data/dijkstra.cddl`, keys 33 to 54), with the range that type allows. The range is the outer limit on any guardrail: a value outside it cannot be encoded at all, so the ledger rejects it before the guardrails script is consulted. `uint .size 4` is 0 to 4,294,967,295 and `uint .size 2` is 0 to 65,535. `unit_interval` is 0 to 1; `nonnegative_interval` is 0 or more with no upper bound; `positive_interval` is greater than 0 with no upper bound. `ex_units` is a pair, memory first, each component 0 to 2⁶³−1. `nil` means the parameter can be unset.
+**CDDL type (range).** The type the Dijkstra CDDL gives the parameter's entry in `protocol_param_update` (`eras/dijkstra/impl/cddl/data/dijkstra.cddl`, keys 33 to 56), with the range that type allows. The range is the outer limit on any guardrail: a value outside it cannot be encoded at all, so the ledger rejects it before the guardrails script is consulted. `uint .size 4` is 0 to 4,294,967,295 and `uint .size 2` is 0 to 65,535. `unit_interval` is 0 to 1; `nonnegative_interval` is 0 or more with no upper bound; `positive_interval` is greater than 0 with no upper bound. `ex_units` is a pair, memory first, each component 0 to 2⁶³−1. `nil` means the parameter can be unset.
 
 Section 10 (Peras) uses the same columns with the CIP-0140 symbol in place of a spec name, plus the ledger's description of each parameter, since there is no CIP table to reproduce.
 
@@ -175,7 +182,7 @@ Verbatim, the two rows it adds, under its own Table 3 header so they render:
 
 **Consequence for this specification.** If #1213 gets merged for PV12, the constitution update must name and bound an additional per-transaction Plutus budget for EBs. Whether that is one parameter or two depends on the ledger.
 
-**Where this stands.** The ledger implements the nine, in #1250's shape. The parameters #1213 proposes are under active investigation and consideration, likely differed to a later era.
+**Where this stands.** The ledger implements the nine, in #1250's shape. #1213 is still open, last updated on 2026-07-30, and is not part of v12. CAP-12 does not name its parameters.
 
 ### 6.3 The nine parameters
 
@@ -291,23 +298,21 @@ Source throughout: ledger [ADR-9](https://github.com/IntersectMBO/cardano-ledger
 
 ADR-9 names these four descriptively rather than as identifiers, so the first column quotes its labels, with `sizeIncrement` and `multiplier` being the names its code snippet uses. The values come from the same place, verbatim: "Limit per transaction: `200KiB` (or `204800` bytes)", "Limit per block: `1MiB` (or `1048576` bytes)", "Size increment: `25KiB` (or 25,600 bytes)" and "Multiplier: `1.2`". Zero is rejected by the encoding for the stride and the multiplier, before any guardrail is consulted.
 
-**`minFeeRefScriptCostPerByte` is already governed.** A Conway parameter, key 33, **EconomicGroup** and **SecurityGroup**, carrying MFRS-01 (must not exceed 1,000) and MFRS-02 (must not be negative). **The ratified constitution spells it `minFeeRefScriptCoinsPerByte`, in all seven places it appears, and the parameter-update name is `minFeeRefScriptCostPerByte`.** By the constitution's own rule in Section 3 the parameter-update name governs, so the constitution update corrects the spelling in all seven places. MFRS-01 to MFRS-04 keep their content; only the name changes. The update also adds MFRS-05 (Section 11.3).
+**`minFeeRefScriptCostPerByte` is already governed.** A Conway parameter, key 33, **EconomicGroup** and **SecurityGroup**, carrying MFRS-01 (must not exceed 1,000) and MFRS-02 (must not be negative). **The ratified constitution spells it `minFeeRefScriptCoinsPerByte`, in all seven places it appears, and the parameter-update name is `minFeeRefScriptCostPerByte`.** By the constitution's own rule in Section 3 the parameter-update name governs, so CAP-12 corrects the spelling in all seven places. Because their text changes, MFRS-01 to MFRS-04 become MFRS-01a to MFRS-04a; MFRS-01a also states its unit. CAP-12 rewrites the description as the base (tier-1) rate of the tiered fee and adds MFRS-05 to MFRS-09 (Section 11.4).
 
 ---
 
-## 8. CIP-0023, Min Pool Margin `minPoolMargin`, also in constitution update?
+## 8. CIP-0023, Min Pool Margin `minPoolMargin`
 
 | CIP-0023 name | Ledger name | Update key | Unit on chain | CDDL type (range) | Groups | Status |
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
-| `minPoolMargin` (identical) | `minPoolMargin` | 39 | fraction | `unit_interval` (0 to 1) | **EconomicGroup** | `MERGED`, logic not started |
+| `minPoolMargin` (identical) | `minPoolMargin` | 39 | fraction | `unit_interval` (0 to 1) | **EconomicGroup** | `MERGED` |
 
-**Definition** (CIP-0023, verbatim): "`minPoolMargin` defines the lower bound for the pool margin (variable fee), i.e., the minimum allowable percentage of rewards a pool can take. Pool registration and update certificates MUST have `margin >= minPoolMargin`." Bounding the `margin` field of `pool_params`, itself a `unit_interval`, fixes the parameter's domain at 0 to 1 without CIP-0023 having to state it. It complements `minPoolCost`, the fixed-fee floor, which is already governed by MPC-01 and MPC-02; this update deprecates MPC-03 (Section 11.3), so that `minPoolCost` can eventually be set to 0 with `minPoolMargin` as the floor.
+**Definition** (CIP-0023, verbatim): "`minPoolMargin` defines the lower bound for the pool margin (variable fee), i.e., the minimum allowable percentage of rewards a pool can take. Pool registration and update certificates MUST have `margin >= minPoolMargin`." Bounding the `margin` field of `pool_params`, itself a `unit_interval`, fixes the parameter's domain at 0 to 1 without CIP-0023 having to state it. It complements `minPoolCost`, the fixed-fee floor, already governed by MPC-01 and MPC-02. CAP-12 replaces MPC-03 with MPC-03a, which sets `minPoolCost` in conjunction with `minPoolMargin`, and adds MPM-04, a joint floor on the two (Section 11.4).
 
 **Mechanics.** The backward-compatible route CIP-0023 itself recommends is the one being taken, rather than the MUST-reject rule. Verbatim from CIP-0023: "if a pool's margin is less than `minPoolMargin`, the protocol-level `minPoolMargin` overrides the pool's registered `margin` during reward calculation. This minimizes disruption and lets legacy pool certificates remain valid". Pool registrations and updates with a lower margin are therefore not rejected, and existing certificates stay valid. The same clamping is planned for the pool `cost` field against `minPoolCost`.
 
-**Status.** The parameter is merged, and nothing reads it: `ppMinPoolMarginL` appears in the ledger only in the parameter definition, the changelog and a genesis test. The reward-calculation logic is **not started**, ledger issue [#5954](https://github.com/IntersectMBO/cardano-ledger/issues/5954), and cardano-node#6634 puts activation at the intra-era PV13.
-
-**Could be deferred, on the same footing as Peras (Section 10).** The parameter is in the code at PV12 and holds key 39, but nothing reads it until PV13, so naming it now would make governable a value that has no effect, and would mean agreeing guardrails before the behaviour they bound exists. Deferring costs nothing meanwhile, since PARAM-01 holds it at its genesis value of 0. Still a decision to be made.
+**Status.** Implemented: the reward-calculation logic closed ledger issue [#5954](https://github.com/IntersectMBO/cardano-ledger/issues/5954), and cardano-node#6634 lists CIP-0023 as activating at v12. CAP-12 therefore names it, with guardrails MPM-01 to MPM-06. The proposed initial setting is 0 (Section 12.2).
 
 ---
 
@@ -317,7 +322,7 @@ ADR-9 names these four descriptively rather than as identifiers, so the first co
 | :---- | :---- | :---- | :---- | :---- | :---- | :---- |
 | "Maximum pledge leverage", $L$ | `maxPledgeLeverage` | 38 | ratio | `max_pledge_leverage`: `nonnegative_interval` (0 or more) or `nil` | **TechnicalGroup** | `MERGED` |
 
-**One of two nullable parameters in the set**, with `perasBootstrapRound` (Section 10). The value may be a non-negative ratio or `null`, and `null` is how it is introduced at the hard fork, which is equivalent to how every era before Dijkstra behaves. No parameter currently named in the constitution is nullable, so the guardrails script has no precedent.
+**The only nullable parameter in CAP-12.** `perasBootstrapRound` (Section 10.1) is also nullable but outside CAP-12. The value may be a non-negative ratio or `null`, and `null` is how it is introduced at the hard fork, which is equivalent to how every era before Dijkstra behaves. No ratified parameter is nullable, so CAP-12 adds PARAM-07, which requires each nullable parameter's guardrails to say whether governance may set it to null.
 
 **Definition.** A cap on pool leverage, the ratio of a pool's total stake to its pledge, applied inside the rewards calculation.
 
@@ -325,11 +330,17 @@ ADR-9 names these four descriptively rather than as identifiers, so the first co
 
 **Range** (CIP-0050, verbatim): "**Range of *L*:** 1 ≤ *L* ≤ 10,000 (dimensionless ratio). An *L* of 10,000 represents an extremely high allowed leverage (i.e. pledge need only be 0.01% of the stake), effectively similar to the status quo with a very weak pledge influence. An *L* of 1 represents a very strict requirement where a pool's stake cannot exceed its pledge (100% pledge) if it is to earn full rewards." Its simulations swept L over {10, 100, 1000, 10,000} and concluded, verbatim: "The sweet spot lies at the lower end of the tested range (~10 to ~100), where Sybil protection is strongest yet the number of viable pools remains healthy."
 
-**Status.** Merged, with the reward-calculation semantics active. Introduced unset, so per ledger PR #5943 "for the feature to really become active the first real value must be set via a governance action". The constitution entry is therefore a precondition for the feature doing anything at all.
+**Status.** Merged, with the reward-calculation semantics active. Since ledger commit `d85f58814c` (2026-11-21) the ledger rejects an update that sets it below 1, matching the CIP's range and MPL-01 to MPL-03. Introduced unset, so per ledger PR #5943 "for the feature to really become active the first real value must be set via a governance action". The constitution entry is therefore a precondition for the feature doing anything at all.
 
 ---
 
-## 10. Peras Parameters at PV12, also in constitution update?
+## 10. Parameters activating at v13, outside CAP-12
+
+These eight parameters are in the code at v12 and activate at the intra-era v13. CAP-12 does not name them; a later amendment will. Until then PARAM-01 holds them at their genesis values.
+
+### 10.1 Peras
+
+**Outside CAP-12.** CAP-12 removed the Peras parameters in its v4 draft, following the Parameters Committee's recommendation of 2026-10-15: the v12 changes are more urgent, Peras merits its own forum, and interactions with Leios may only surface after integration. The rest of this section records the implemented parameters for that later amendment.
 
 **Source.** [CIP-0140](https://github.com/cardano-foundation/CIPs/tree/master/CIP-0140). Its `Params` record defines seven protocol parameters: $U$ round length, $L$ block-selection offset, $A$ certificate expiration, $R$ chain-ignorance period, $K$ cool-down period, $B$ certification boost and $\tau$ quorum. Committee size $n$ appears only in its feasible-values table. Some of those parameters are dependent and some are not governable, so the implemented set differs from the CIP's (see below). The CIP update to match the implemented set is a work in progress.
 
@@ -346,7 +357,18 @@ ADR-9 names these four descriptively rather than as identifiers, so the first co
 | $R_\text{bootstrap}$ | `perasBootstrapRound` | 53 | round number | `nil` or `uint .size 4` (0 to 4,294,967,295) | Round number used to manually bootstrap voting at a specific time. | **NetworkGroup**, **SecurityGroup** | `MERGED` |
 | $\tau_\mathsf{margin}$ | `perasQuorumThresholdSafetyMargin` | 54 | fraction | `unit_interval` (0 to 1) | Extra safety margin added on top of the 75% quorum threshold baseline. Must be between 0 and 0.25, inclusive. | **NetworkGroup**, **SecurityGroup** | `MERGED` |
 
-The names are the parameter-update names. `peras…L` in the ledger source is the Haskell accessor, not the name a "Parameter Update" action uses (Section 3). Proposed initial values are in Section 12.
+The names are the parameter-update names. `peras…L` in the ledger source is the Haskell accessor, not the name a "Parameter Update" action uses (Section 3).
+
+Initial values proposed by the Peras team, to be set in Dijkstra genesis. The ledger defines no defaults, and the values take effect only once Peras activates at v13:
+
+| Ledger name | Proposed initial value |
+| :---- | ----: |
+| `perasMinCandidateBlockAge` | 30 slots |
+| `perasHealingFactor` | 2 |
+| `perasCertBoost` | 15 |
+| `perasTargetCommitteeSize` | 900 |
+| `perasBootstrapRound` | unset (`nil`) |
+| `perasQuorumThresholdSafetyMargin` | 0.1 |
 
 > [!NOTE]
 >
@@ -356,17 +378,26 @@ Other parameters that are mentioned in CIP could not be included as they are eit
 
 `perasBootstrapRound` was not considered in CIP-140 because CIP did not cover the Peras enablement. The Peras voting rules are defined in a way that if there were no Peras votes on the chain Peras could not start voting. There are two ways how to bootstrap Peras, either to modify voting rules and introduce special cases that would lead to additional research, or introduce a special parameter that would allow to unblock Peras. Peras team decided that such parameter is better solution because it largely simplify codebases (incl. alternative nodes), rules and introduces a way to unblock Peras in case of an unforeseen situation. It is nullable, like `maxPledgeLeverage` (Section 9), and is unset when introduced.
 
-`perasQuorumThresholdSafetyMargin` is required to mitigate potential security due to possible transfer of the votes to the malicious nodes. The ledger's doc comment bounds it to 0 to 0.25 inclusive, but no ledger rule enforces that bound; only the `unit_interval` type (0 to 1) is enforced. A guardrail is therefore the only enforcement of the 0.25 limit (Section 11.3).
+`perasQuorumThresholdSafetyMargin` is required to mitigate potential security due to possible transfer of the votes to the malicious nodes. The ledger's doc comment bounds it to 0 to 0.25 inclusive, but no ledger rule enforces that bound; only the `unit_interval` type (0 to 1) is enforced. A guardrail in the later amendment will therefore be the only enforcement of the 0.25 limit.
 
 > [!NOTE]
 >
 > As per CIP-140, when Peras will be enabled we will have to change security parameter $k$ to keep the same safety properties. However in this update we do not propose to change those as Peras is not planned to be enabled in the Hard Fork.
 
+### 10.2 Reference-input fees
+
+**Outside CAP-12.** Part of the fee function update, which ships at v12 and activates at the intra-era v13 (cardano-node#6634). Added to the ledger in commit `6d57bb507f` (2026-09-24); the multi-asset parameter was renamed in `09d00711fc` (2026-11-06). Names, keys, types and groups are the ledger's; the descriptions are its doc comments.
+
+| Ledger name | Update key | Unit on chain | CDDL type (range) | Description (ledger) | Groups | Status |
+| :---- | :---- | :---- | :---- | :---- | :---- | :---- |
+| `refInputsCostPerMultiAssetByte` | 55 | lovelace per byte | `coin` (0 to 2⁶⁴−1) | Fee charged per byte of binary overhead of the multi-assets present in the values of a transaction's reference inputs. Extracting large amounts of data from disk is a bottleneck once ledger state is stored on disk, so this acts as a monetary deterrent against it. | **EconomicGroup**, **SecurityGroup** | `MERGED` |
+| `refInputsCostPerDatumByte` | 56 | lovelace per byte | `coin` (0 to 2⁶⁴−1) | Fee charged per byte of datum attached to a transaction's reference inputs. Same rationale as `refInputsCostPerMultiAssetByte`. | **EconomicGroup**, **SecurityGroup** | `MERGED` |
+
 ---
 
 ## 11. Guardrails
 
-**Open.** Bounds are for the Parameters Committee to agree with the technical teams and protocol designers.
+**Agreed.** The guardrails are those of the CAP-12 constitution amendment, draft v8. This section reproduces them verbatim from that text, generated by script so the two cannot drift; the [CAP-12 text](https://cap.intersectmbo.org/#/detail/12) is authoritative. The Guardrails Script enforces the (y) guardrails; the Constitutional Committee assesses the others.
 
 ### 11.1 How the ratified constitution expresses a guardrail
 
@@ -382,15 +413,15 @@ Each guardrail carries a symbol saying whether the Guardrails Script can enforce
 >     Guardrail for the reason given, but future ledger changes could
 >     enable this.
 
-For further details on the Guardrails how they operate and how to set them always refer to the on-chain ratified Constitution at https://bafkreieyuknozbtewyurfqoagvplvykadn6a4u6wglupavdz46bbsnnl6e.ipfs.inbrowser.link/
+For further details on how the guardrails operate and how to set them, refer to the on-chain ratified Constitution at https://bafkreieyuknozbtewyurfqoagvplvykadn6a4u6wglupavdz46bbsnnl6e.ipfs.inbrowser.link/
 
 ### 11.2 Guardrail identifier naming
 
-The ratified Appendix I uses a parameter initialism plus a sequence number (MBBS for `maxBlockBodySize`, MFRS for `minFeeRefScriptCostPerByte`, spelt `minFeeRefScriptCoinsPerByte` in the ratified text, MPC for `minPoolCost`, PPI for `poolPledgeInfluence`), with an extra letter for indexed parameters (MBEU-S, MBEU-M). Following that convention we propose:
+The ratified Appendix I uses a parameter initialism plus a sequence number (MBBS for `maxBlockBodySize`, MPC for `minPoolCost`, PPI for `poolPledgeInfluence`), with an extra letter for indexed parameters (MBEU-S, MBEU-M). A ratified guardrail whose text changes takes a new label with a letter suffix (MPC-03 becomes MPC-03a), and its old label is retired. The new prefixes:
 
 | Ledger name | Prefix |
 | :---- | :---- |
-| Joint Linear Leios timing relations | LLS |
+| Joint Leios timing relations | LLS |
 | `leiosAnnouncementPeriodLength` | LAPL |
 | `leiosVotePeriodLength` | LVPL |
 | `leiosDiffusionPeriodLength` | LDPL |
@@ -407,333 +438,582 @@ The ratified Appendix I uses a parameter initialism plus a sequence number (MBBS
 | `refScriptCostMultiplier` | RSCM |
 | `minPoolMargin` | MPM |
 | `maxPledgeLeverage` | MPL |
-| `perasMinCandidateBlockAge` | PMCBA |
-| `perasCertBoost` | PCB |
-| `perasTargetCommitteeSize` | PTCS |
-| `perasHealingFactor` | PHF |
-| `perasQuorumThresholdSafetyMargin` | PQTSM |
-| Era length | PE |
-
-
-**Pending Peras Parameters.**
-
-### 11.3 Guardrails, per parameter WIP
-
-One block per parameter, to be filled in. Each carries a placeholder row showing the shape: replace it, and number upwards from `-01` as the ratified text does (MBBS-01, MBBS-02 and so on).
-
-#### Joint Linear Leios timing relations (LLS)
-
-Placed before the three timing parameters, as the ratified Appendix I places group-wide guardrails before parameter-specific ones. The constitution text defines the measured terms used here (Endorser Block diffusion time, certified Endorser Block transmission time, Block diffusion time, transaction validation time) as characteristics established by benchmarking and simulation, not as fixed values, so all three guardrails are (x). They constrain the resulting values; any one timing parameter may be changed on its own.
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| LLS-01 | (x) | 3 × `leiosAnnouncementPeriodLength` + `leiosVotePeriodLength` must exceed the Endorser Block diffusion time, so that Leios Committee members can receive and validate an Endorser Block before voting on it ends. This must continue to hold after any change to the timing parameters or to `maxEndorserBlockReferencesSize`, `maxEndorserBlockTxsSize` or `maxEndorserBlockExecutionUnits`, since larger Endorser Blocks take longer to diffuse | R2 (CIP-0164 voting period, L614-616); Δ_EB^O. TSC notes LLS-01, plus their note that larger EBs tighten R2 |
-| LLS-02 | (x) | 3 × `leiosAnnouncementPeriodLength` + `leiosVotePeriodLength` + `leiosDiffusionPeriodLength` + (Block diffusion time − transaction validation time) must exceed the certified Endorser Block transmission time, so that every honest node receives a certified Endorser Block in time to process a Block that includes its certificate within the Block diffusion time | R5, CIP-0164 Constraint 2 (L695-700), whose formula this states; the security argument at L706-715. Together with R4 (MEBTS-05, MEBEU-M-05, MEBEU-S-05) it implies R3, so R3 needs no guardrail of its own. At the CIP's values the deadline is 14 + (5 − 1) = 18 s, against Table 1's Δ_EB^W of 15 to 20 s. TSC notes LLS-02 |
-| LLS-03 | (x - "should") | 3 × `leiosAnnouncementPeriodLength` + `leiosVotePeriodLength` + `leiosDiffusionPeriodLength` should be well below the expected interval between Blocks (20 seconds at the current active slot coefficient of 0.05 and slot length of one second). Intervals between Blocks are random, so the longer this total, the larger the share of Blocks produced before a certificate can be included: at 14 seconds, about half of all Blocks | CIP-0164 L2466-2473: at a 14-slot delay, 0.95¹³ ≈ 51% of Blocks carry transactions directly. TSC notes LLS-04, which estimates e^(−T/20) ≈ 50% |
-
-The TSC notes' LLS-03 (R8, committee coverage above τ) is not repeated here: LCS-04 and LQST-05 state it.
-
-#### `leiosAnnouncementPeriodLength` ($L_\text{hdr}$), milliseconds WIP
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| LAPL-01 | (y) | must not be lower than [PENDING] milliseconds | Lower bound; value to be agreed. Must be positive: 0 would remove the 3 × L_hdr wait that equivocation detection relies on (CIP-0164 L576-597; TSC notes). The Linear Leios kill switch is `maxEndorserBlockTxsSize` = 0 (MEBTS-02), not this parameter. Meaningful values are around 1,000 ms (CIP-0164 feasible value 1 s) |
-| LAPL-02 | (y) | must not exceed 5,000 milliseconds | The delta assumption of Praos; agreed by this document's earlier draft and the TSC notes |
-| LAPL-03 | (y) | must not be negative | Ratified pattern |
-| LAPL-04 | (x) | must exceed the time it takes a Block header to propagate network-wide, with headroom for adverse network conditions, as measured by benchmarking and simulation on a mainnet-representative topology | L_hdr is the header propagation bound behind equivocation detection (R1; CIP-0164 Table 1, Δ_hdr < 1 s). Headers must reach all honest nodes, not a percentile of them. Headroom is stated in words; no figure has been proposed |
-| LAPL-05 | (x) | any change must be evaluated together with the values of `leiosVotePeriodLength` and `leiosDiffusionPeriodLength` that will apply alongside it, and validated via simulation against LLS-01 to LLS-03. The three parameters may be changed individually or together | The relations are joint, so each change is checked against the other two, but a single parameter may be adjusted on its own when evidence supports it (for example, one more second of L_vote to improve the certification rate) |
-#### `leiosVotePeriodLength` ($L_\text{vote}$), milliseconds WIP
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| LVPL-01 | (y) | must not be lower than [PENDING] milliseconds | Lower bound; value to be agreed. Must be positive. 0 is not the kill switch: EBs would still be produced and diffused with no voting window; the designated switch is `maxEndorserBlockTxsSize` = 0 (MEBTS-02). CIP-0164 feasible value 4 s |
-| LVPL-02 | (y) | must not exceed 20,000 milliseconds | The expected inter-block time at the current `activeSlotCoefficient` of 0.05 and one-second slots; agreed by this document's earlier draft and the TSC notes. Expected, so probabilistic: RB gaps are random. The binding limit is the whole pipeline 3 × L_hdr + L_vote + L_diff, to be addressed with the joint timing guardrails |
-| LVPL-03 | (y) | must not be negative | Ratified pattern |
-| LVPL-04 | (x) | must be long enough for Leios Committee members to receive and validate an Endorser Block and for their votes to diffuse to Block producers, as shown by benchmarking and simulation on a mainnet-representative topology | The voting period's purpose (R2; CIP-0164 voting period) in words, so the guardrail does not depend on an undefined Δ term (TSC notes) |
-| LVPL-05 | (x) | any change must be evaluated together with the values of `leiosAnnouncementPeriodLength` and `leiosDiffusionPeriodLength` that will apply alongside it, and validated via simulation against LLS-01 to LLS-03. The three parameters may be changed individually or together | As LAPL-05 |
-#### `leiosDiffusionPeriodLength` ($L_\text{diff}$), milliseconds WIP
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| LDPL-01 | (y) | must not be lower than [PENDING] milliseconds | Lower bound; value to be agreed. The CIP-0164 relations give a minimum of about 4,000 ms at its example values, and the CIP uses 7,000 ms for safety (`CIP-0164.md:2462`); the TSC notes put R5's range at 4,000 to 9,000 ms across Table 1's Δ_EB^W range. 0 is not an off switch here: it would let a certificate be included before the certified EB has reached all honest nodes (R5) |
-| LDPL-02 | (y) | must not exceed [PENDING] milliseconds | A real upper bound for normal operation, replacing the earlier "must not be greater than 2^32-1ms". That bound was the type's maximum, so the script could never reject anything with it, and no source defines 2^32-1 ms as "certification off" (CIP-0164, ledger and consensus `main` checked 2026-10-08); it only prevents certification in practice. L_diff carries no deactivation value; the designated kill switch is `maxEndorserBlockTxsSize` = 0 (MEBTS-02). The whole pipeline 3 × L_hdr + L_vote + L_diff must fit well within the expected 20 s block gap |
-| LDPL-03 | (y) | must not be negative | Ratified pattern |
-| LDPL-04 | (x) | must be long enough for a certified Endorser Block to reach all honest nodes before a Block that includes its certificate needs to be processed, as shown by benchmarking and simulation on a mainnet-representative topology | The diffusion period's purpose (R3, R5; CIP-0164 diffusion period) in words, so the guardrail does not depend on undefined Δ terms (TSC notes) |
-| LDPL-05 | (x) | any change must be evaluated together with the values of `leiosAnnouncementPeriodLength` and `leiosVotePeriodLength` that will apply alongside it, and validated via simulation against LLS-01 to LLS-03. The three parameters may be changed individually or together | As LAPL-05 |
-
-#### `leiosCommitteeSize` ($N_c$), seats WIP
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| LCS-01 | (y) | must not be negative | Ratified pattern |
-| LCS-02 | (y) | must not be zero | A zero committee can never reach a quorum |
-| LCS-03 | (y) | must not be lower than [PENDING] (seats) | Lower bound; value to be agreed. CIP-0164 floors at mainnet epoch 649: σ(N_c) must exceed τ, which is P75 ≈ 302 seats at τ = 0.75, and never falls below P50 = 160 seats since τ > 0.5. Both move with the stake distribution. CIP-0164 feasible value 900 seats (P99 = 890) |
-| LCS-04 | (x) | must be set such that, under the prevailing stake distribution, the active stake held by the seated Stake Pools exceeds `leiosQuorumStakeThreshold`, with sufficient headroom for seated Stake Pools that do not vote | R8. Needs the stake distribution, so (x). Replaces the earlier "(y) a pool count that together control [eg 95%?] of the active stake", which the script cannot check (TSC notes) |
-| LCS-05 | (x) | any increase must be shown by benchmarking and simulation to leave the resulting vote traffic per Endorser Block diffusing within `leiosVotePeriodLength` | Each seat adds one vote per EB on the wire. **No (y) upper bound, deliberately:** the parameter is liveness-only (CIP-0164: a mis-set N_c costs throughput, never safety), and this guardrail is what limits it. CIP-0164 has simulated vote diffusion up to 1,500 voters per EB |
-| LCS-06 | (x) | any change must be supported by an analysis of the prevailing stake distribution showing that LCS-04 continues to hold | The parameter may be changed in either direction (TSC notes) |
-| LCS-07 | (x) | `leiosCommitteeSize` and `leiosQuorumStakeThreshold` must be evaluated jointly; any change to either must be accompanied by an analysis confirming that `leiosQuorumStakeThreshold` remains strictly lower than the stake coverage of the seated Stake Pools | R6 and R8 |
-| LCS-08 | (x - "should") | should be reviewed whenever `stakePoolTargetNum`, `maxPledgeLeverage` or the stake distribution change materially | Each of these moves stake between pools, and so the coverage of a fixed committee size (TSC notes) |
-
-#### `leiosQuorumStakeThreshold` ($\tau$), `unit_interval` WIP
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| LQST-01 | (y) | must be greater than 0.5 (50%) | R6, from below: below 0.5 two disjoint sets of voters could each certify conflicting EBs. Expressed in the script as `minValue 0.5` plus `notEqual 0.5` |
-| LQST-02 | (y) | must be lower than 1.0 (100%) | Replaces the earlier "smaller or equal to 1": at 1.0 all active stake would have to vote, including stake outside the committee, so certification would practically never succeed; it also contradicts τ < σ(N_c) (TSC notes). Expressed as `maxValue 1` plus `notEqual 1` |
-| LQST-03 | (x - "should") | should not be lower than 0.6 (60%) | CIP-0164: "a threshold in the 50s clears that only nominally and leaves nothing for the assumption above" (TSC notes) |
-| LQST-04 | (x - "should") | should not exceed 0.9 (90%) | Liveness: σ(N_c) − τ is the abstention budget, and an adversary holding it can block certification by not voting; CIP-0164 notes a 26% stake attacker can stall throughput at τ = 0.75 (TSC notes). CIP-0164 suggests 0.75 as a starting value |
-| LQST-05 | (x) | must be strictly lower than the share of active stake held by the Stake Pools seated under `leiosCommitteeSize`, under the prevailing stake distribution | R6 from above, R8. Needs the stake distribution |
-| LQST-06 | (x) | any decrease must be accompanied by a formal security analysis demonstrating that the resulting threshold still ensures the fraction of honest nodes guaranteed to know a certified Endorser Block exceeds the minimum required for safe diffusion within `leiosDiffusionPeriodLength`, under the assumed adversarial stake bound | R6: τ − σ_a is the honest stake the diffusion assumption rests on |
-| LQST-07 | (x) | `leiosQuorumStakeThreshold` and `leiosCommitteeSize` must be evaluated jointly; any change to either must be accompanied by a combined security analysis demonstrating that the joint settings satisfy the Leios protocol safety and liveness requirements | Mirrors LCS-07 |
-| LQST-08 | (x) | any change must be confirmed by benchmarking and simulation | TSC notes |
-| LQST-09 | (x - "should") | should not be changed more than once in any 18-epoch period (approximately 3 months) except in response to a Severity 1 or Severity 2 security issue | The safety-critical parameter of the voting layer |
-
-#### `maxEndorserBlockReferencesSize` ($S_\text{EB}$), bytes
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| MEBRS-01 | (y) | must not be negative | Ratified pattern |
-| MEBRS-02 | (y) | must not be lower than [PENDING] bytes | Lower bound; value to be agreed. Must be positive; the designated kill switch is `maxEndorserBlockTxsSize` = 0 (MEBTS-02) |
-| MEBRS-03 | (y) | must not exceed 1,000,000 bytes | Higher than the CIP-0164 feasible value of 512 kB, to give more flexibility in parameterizing for anticipated transaction structure on mainnet (e.g. many small transactions require more references to saturate S_EB-tx); agreed by this document's earlier draft and the TSC notes |
-| MEBRS-04 | (x - "should") | should be large enough to reference transactions filling `maxEndorserBlockTxsSize`, given the expected transaction sizes | CIP-0164 size parameters: S_EB exists because many small transactions create many references; at 1 MB of transactions the hashes alone can exceed 320 KB (TSC notes) |
-| MEBRS-05 | (x) | any increase must be confirmed by benchmarking and simulation showing that Endorser Blocks can diffuse network-wide within the voting period (`leiosVotePeriodLength`) | Limits EB size to ensure timely diffusion (CIP-0164 Table 3) |
-| MEBRS-06 | (x - "should") | should not be increased by more than [PENDING]% in any single epoch | Rate of change; no access to change history on chain |
-
-#### `maxEndorserBlockTxsSize` ($S_\text{EB-tx}$), bytes
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| MEBTS-01 | (y) | must not be negative | Ratified pattern |
-| MEBTS-02 | (x) | must not be lower than [PENDING] bytes, except when set to 0 to deactivate Linear Leios | **The usefulness floor**, to be set from simulation well above `maxTxSize` (MEBTS-08). **0 is the designated Linear Leios kill switch**: EBs then endorse no transactions and all transactions are carried in RBs. Cleaner than the alternatives: with `leiosVotePeriodLength` = 0 EBs would still be produced and diffused with no one able to vote on them, and a very large `leiosDiffusionPeriodLength` would let all the Leios work happen and then waste it. (x) because the script cannot express "0 or at least the floor" (it requires all predicates to hold); the script enforces the envelope 0 to 12,000,000 bytes (MEBTS-01, MEBTS-03), the Constitutional Committee the gap. The behaviour at 0 is to be confirmed with the Leios team |
-| MEBTS-03 | (y) | must not exceed 12,000,000 bytes | Value range shown feasible in simulations (CIP-0164 feasible value 12 MB); agreed by this document's earlier draft and the TSC notes |
-| MEBTS-04 | (~ - no access to existing parameter values) | must not be lower than `maxTxSize`, so that any valid transaction can be endorsed by an Endorser Block, except when set to 0 to deactivate Linear Leios | A correctness rule, not the operating floor: it keeps large transactions from being confined to RBs (TSC notes), and protects the case where `maxTxSize` is later raised. In normal operation MEBTS-02 sits far above it |
-| MEBTS-05 | (x) | any change must be confirmed by benchmarking and simulation demonstrating (1) that nodes with the expected reference hardware configuration can validate all endorsed transactions within the Endorser Block reapplication time constraint, and (2) that the resulting network bandwidth requirements remain within the capabilities of the Stake Pool Operator community | R4 (reapplication) and diffusion within the stage length (CIP-0164 Table 3) |
-| MEBTS-06 | (x) | does not affect individual transaction size limits; changes to this parameter must not be used as a substitute for adjusting `maxTxSize` | R9 |
-| MEBTS-07 | (x - "should") | should not be increased by more than [PENDING]% in any single governance action | Rate of change; same form as ratified MBBS-05 |
-| MEBTS-08 | (x - "should") | should be set well above `maxBlockBodySize`, so that Endorser Blocks add meaningful throughput over Blocks alone | States the usefulness intent of MEBTS-02 before a number is agreed |
-
-#### `maxRefScriptSizePerEndorserBlock` ($S_\text{EB-ref}$), bytes
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| MRSEB-01 | (y) | must not be negative | Ratified pattern for size limits |
-| MRSEB-02 | (y) | must not be zero | A zero limit would force every transaction that uses a reference script into RBs (TSC notes) |
-| MRSEB-03 | (y) | must not exceed [PENDING] bytes | Upper bound; value to be agreed. CIP-0164 feasible value 12 MB |
-| MRSEB-04 | (y) | must not be lower than [PENDING] bytes | Lower bound; value to be agreed |
-| MRSEB-05 | (~ - no access to existing parameter values) | must not be lower than `maxRefScriptSizePerTx`, so that any valid transaction can be included in an Endorser Block | Counterpart of MRST-07. Otherwise large-reference-script transactions are confined to RBs and may be delayed under load (TSC notes, Tenet 1) |
-| MRSEB-06 | (x) | any increase must be confirmed by benchmarking and simulation demonstrating that the reference-script validation cost of a maximally-filled Endorser Block allows Leios Committee members to validate it within `leiosVotePeriodLength` on the expected reference hardware | Voters must validate an EB before voting (CIP-0164, voting period); performance results are not available on chain |
-| MRSEB-07 | (x - "should") | should not be changed by more than [PENDING]% in any [PENDING]-epoch period | Rate of change (TSC notes); no access to change history on chain |
-
-#### `maxEndorserBlockExecutionUnits[memory]`, memory units
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| MEBEU-M-01 | (y) | must not be negative | Ratified pattern |
-| MEBEU-M-02 | (y) | must not be lower than [PENDING] units | Lower bound; value to be agreed. CIP-0164 feasible value 7,000M memory units |
-| MEBEU-M-03 | (y) | must not exceed [PENDING] units | Upper bound; value to be agreed |
-| MEBEU-M-04 | (~ - no access to existing parameter values) | must not be lower than `maxTxExecutionUnits[memory]`, so that any valid transaction can be endorsed by an Endorser Block | CIP-0164 deliberately keeps per-transaction limits unchanged and adds only per-EB limits (Table 3 note) (TSC notes). A correctness rule, not the operating floor |
-| MEBEU-M-05 | (x) | any change must be confirmed by benchmarking and simulation on reference hardware demonstrating that an Endorser Block using the full limit can be validated by Leios Committee members within `leiosVotePeriodLength`, and reapplied within the Endorser Block reapplication constraint | Voters validate before voting (R2); R4 (reapplication). TSC notes |
-| MEBEU-M-06 | (x - "should") | should be set consistent with `maxEndorserBlockExecutionUnits[steps]` so that the combined resource cost of a fully utilized Endorser Block remains within acceptable node resource constraints | The two components are one parameter at key 47 |
-| MEBEU-M-07 | (x - "should") | should not be changed by more than [PENDING]% in any [PENDING]-epoch period | Rate of change (TSC notes) |
-| MEBEU-M-08 | (x - "should") | should be set well above `maxBlockExecutionUnits[memory]`, so that Endorser Blocks add meaningful script capacity over Blocks alone | The usefulness intent behind MEBEU-M-02, as MEBTS-08 |
-
-#### `maxEndorserBlockExecutionUnits[steps]`, step units
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| MEBEU-S-01 | (y) | must not be negative | Ratified pattern |
-| MEBEU-S-02 | (y) | must not be lower than [PENDING] units | Lower bound; value to be agreed. CIP-0164 feasible value 2,000G step units |
-| MEBEU-S-03 | (y) | must not exceed [PENDING] units | Upper bound; value to be agreed |
-| MEBEU-S-04 | (~ - no access to existing parameter values) | must not be lower than `maxTxExecutionUnits[steps]`, so that any valid transaction can be endorsed by an Endorser Block | CIP-0164 deliberately keeps per-transaction limits unchanged and adds only per-EB limits (Table 3 note) (TSC notes). A correctness rule, not the operating floor |
-| MEBEU-S-05 | (x) | any change must be confirmed by benchmarking and simulation on reference hardware demonstrating that an Endorser Block using the full limit can be validated by Leios Committee members within `leiosVotePeriodLength`, and reapplied within the Endorser Block reapplication constraint | Voters validate before voting (R2); R4 (reapplication). TSC notes |
-| MEBEU-S-06 | (x - "should") | should be set consistent with `maxEndorserBlockExecutionUnits[memory]` so that the combined resource cost of a fully utilized Endorser Block remains within acceptable node resource constraints | The two components are one parameter at key 47 |
-| MEBEU-S-07 | (x - "should") | should not be changed by more than [PENDING]% in any [PENDING]-epoch period | Rate of change (TSC notes) |
-| MEBEU-S-08 | (x - "should") | should be set well above `maxBlockExecutionUnits[steps]`, so that Endorser Blocks add meaningful script capacity over Blocks alone | The usefulness intent behind MEBEU-S-02, as MEBTS-08 |
-
-#### `maxRefScriptSizePerBlock`, bytes
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| MRSB-01 | (y) | must not be negative | Ratified pattern for size limits |
-| MRSB-02 | (y) | must not be zero | A zero limit would reject every transaction that uses a reference script |
-| MRSB-03 | (y) | must not exceed [PENDING] bytes | Upper bound; value to be agreed |
-| MRSB-04 | (y) | must not be lower than [PENDING] bytes | Lower bound; value to be agreed |
-| MRSB-05 | (~ - no access to existing parameter values) | must not be lower than `maxRefScriptSizePerTx`, so that any valid transaction can be included in a Block | Otherwise large-reference-script transactions are confined to EBs and cannot be included at all when Leios certification is off, locking funds (TSC notes, Tenet 5). Class as the ratified MTS-04 |
-| MRSB-06 | (x) | any increase must be confirmed by benchmarking and simulation demonstrating that the reference-script validation cost of a maximally-filled Block remains within the processing constraints of nodes on the expected reference hardware | Reference-script DoS protection (Section 7.1); performance results are not available on chain |
-| MRSB-07 | (x - "should") | should not be changed by more than [PENDING]% in any [PENDING]-epoch period | Rate of change (TSC notes); no access to change history on chain |
-
-#### `maxRefScriptSizePerTx`, bytes
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| MRST-01 | (y) | must not be negative | Ratified pattern for size limits |
-| MRST-02 | (y) | must not be zero | A zero limit would reject every transaction that uses a reference script |
-| MRST-03 | (y) | must not exceed [PENDING] bytes | Upper bound; value to be agreed |
-| MRST-04 | (y) | must not be lower than [PENDING] bytes | Lower bound; value to be agreed |
-| MRST-05 | (~ - no access to existing parameter values) | must not exceed `maxRefScriptSizePerBlock`, so that a transaction is never permitted more reference-script data than an entire Block | Counterpart of MRSB-05. Class as the ratified MTS-04 |
-| MRST-06 | (x - "should") | any increase should be reviewed together with the reference-script tiered fee parameters (`minFeeRefScriptCostPerByte`, `refScriptCostStride`, `refScriptCostMultiplier`) so that denial-of-service protection is preserved | The fee curve and the caps act together (Section 7.1) |
-| MRST-07 | (~ - no access to existing parameter values) | must not exceed `maxRefScriptSizePerEndorserBlock`, so that any valid transaction can be included in an Endorser Block | Otherwise large-reference-script transactions are confined to RBs (TSC notes). Counterpart of MRSEB's lower bound against this parameter |
-| MRST-08 | (~ - no access to existing parameter values) | must not be decreased, so that funds locked by scripts that must be supplied as reference scripts remain spendable | TSC notes: "must" rather than "should", to avoid locking funds. Same form as the ratified MTS-03 for `maxTxSize`. Consequence: lowering the cap, for example during a reference-script DoS attack, needs a constitution change |
-| MRST-09 | (x) | any increase must be confirmed by benchmarking and simulation demonstrating that the validation cost of a transaction using the maximum permitted reference-script size remains within the processing constraints of nodes on the expected reference hardware | Performance results are not available on chain |
-| MRST-10 | (x - "should") | should not be changed by more than [PENDING]% in any [PENDING]-epoch period | Rate of change (TSC notes); no access to change history on chain |
-
-#### `refScriptCostStride`, bytes
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| RSCS-01 | (y) | must not be zero | Also rejected by the encoding (`positive_word32`); stated for the record |
-| RSCS-02 | (y) | must not be negative | Also excluded by the type; ratified pattern (e.g. MTS-02) |
-| RSCS-03 | (y) | must not exceed [PENDING] bytes | Upper bound; value to be agreed. Conway hardcoded value 25,600 bytes |
-| RSCS-04 | (y) | must not be lower than [PENDING] bytes | Lower bound; value to be agreed |
-| RSCS-05 | (~ - no access to existing parameter values) | should be lower than `maxRefScriptSizePerTx`, so that transactions using large reference scripts reach the higher pricing steps of the fee curve | A stride at or above the per-transaction cap leaves every transaction in the first pricing step, so the fee is flat per byte, the pre-ADR-9 situation (TSC notes). A sanity check, hence "should" |
-| RSCS-06 | (x - "should") | should be set together with `refScriptCostMultiplier` and `minFeeRefScriptCostPerByte` so that the reference-script tiered fee continues to make large reference-script transactions progressively more expensive, preserving denial-of-service protection | The fee curve (Section 7.1) |
-| RSCS-07 | (x) | any change must be confirmed by benchmarking and simulation demonstrating that the reference-script denial-of-service protection is preserved | Performance results are not available on chain (TSC notes) |
-
-#### `refScriptCostMultiplier`, `positive_interval`
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| RSCM-01 | (y) | must not be negative | Also excluded by the type (`positive_interval`); ratified pattern |
-| RSCM-02 | (y) | must not be lower than 1.0, so that the per-byte reference-script price is non-decreasing across tiers and denial-of-service protection is not weakened | A multiplier below 1 would make large reference scripts cheaper per byte, a DoS vector (TSC notes). Exactly 1.0 is allowed deliberately: it flattens the curve to a single per-byte rate, which governance may want in some circumstances |
-| RSCM-03 | (y) | must not exceed [PENDING] | Upper bound; value to be agreed. Conway hardcoded value 1.2; TSC notes suggest a sensible maximum around 2 |
-| RSCM-04 | (x - "should") | should be set together with `refScriptCostStride` and `minFeeRefScriptCostPerByte` to preserve the intended denial-of-service protection of the reference-script tiered fee | The fee curve (Section 7.1) |
-| RSCM-05 | (x) | any change must be confirmed by benchmarking and simulation demonstrating that the reference-script denial-of-service protection is preserved | Performance results are not available on chain (TSC notes) |
-
-#### `maxPledgeLeverage` ($L$), `nonnegative_interval` or `nil`
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| MPL-01 | (y) | when set, must not be lower than 1 | CIP-0050 range 1 ≤ L ≤ 10,000. Essential: the type allows 0, and L = 0 makes every pool's reward-eligible stake zero, so no pool earns rewards (`SnapShots.hs` `maxPool'`) |
-| MPL-02 | (y) | when set, must not exceed 10,000 | CIP-0050 range. The guardrails allow the full CIP range; choosing a value inside it is for governance (MPL-04) |
-| MPL-03 | (y) | may be set to null (unset), which removes the leverage cap and restores the reward calculation used before the Dijkstra era; MPL-01 and MPL-02 apply only when it is set to a value | The ledger type is `nonnegative_interval` or `nil`; null is the state at the hard fork and may be restored. The guardrails script is being adapted to handle the nullable value |
-| MPL-04 | (x - "should") | should be set in conjunction with `stakePoolTargetNum` and the prevailing `poolPledgeInfluence` | CIP-0050 describes L as one of two soft caps alongside k: "a pool is subject to *two* soft caps: one based on the global saturation (*k*) and one based on its own pledge". The CIP-0050 author sees L as a lever used with `stakePoolTargetNum`: a lower L moves towards fewer, better-pledged pools, a higher L eases the pledge requirement for more pools. `poolPledgeInfluence` (a0) is the other mechanism that makes pledge matter (TSC notes). Replaces an earlier wording citing Sybil protection and economic viability, which the CIP author found hard to apply: L does not determine a pool's economic viability |
-| MPL-05 | (x - "should") | changes should be announced at least [PENDING] epochs in advance, so that pool operators can adjust their pledge | TSC notes (advance warning). Not on the Appendix I 2.1 critical list, so PARAM-04a's 90-day notice does not apply |
-
-#### `minPoolMargin`, `unit_interval`, conditional on Section 8
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| MPM-01 | (y) | must not be negative | Also excluded by the type (`unit_interval`); ratified pattern |
-| MPM-02 | (y) | must not exceed [PENDING] | Upper bound; value to be agreed. No separate "must not exceed 1.0 (100%)" guardrail: the `unit_interval` type already excludes values above 1, and this bound will be lower |
-| MPM-03 | (x - "should") | should be set with regard to both delegator rewards and the economic viability of operating a pool | CIP-0023's purpose (Section 8) |
-| MPM-04 | (~ - no access to existing parameter values) | `minPoolMargin` and `minPoolCost` should not both be zero, so that pool fees always have a floor | Both at zero removes every fee floor (TSC notes). Placed here only, leaving the ratified `minPoolCost` guardrails untouched; `minPoolCost` may already be zero under ratified MPC-01 to MPC-03 |
-
-#### `minFeeRefScriptCostPerByte`, `nonnegative_interval`, existing parameter
-
-Ratified MFRS-01 to MFRS-04 stand, with the parameter name corrected from `minFeeRefScriptCoinsPerByte` (Section 7.2). One guardrail is added:
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| MFRS-05 | (y) | must not be zero, since a zero base rate makes the whole reference-script tiered fee zero and removes its denial-of-service protection | Every tier is priced as a multiple of this rate (Section 7.1), so zero switches the protection off regardless of the stride and multiplier (TSC notes) |
-
-#### `minPoolCost`, lovelace, existing parameter
-
-Ratified MPC-01 and MPC-02 stand. MPC-03 is deprecated. Under the ratified rule, a deprecated guardrail's label is never reused and an amended entry takes a new label, so the place of MPC-03 is marked "MPC-03a: Deprecated". This starts a convention for guardrails deprecated without replacement: the ratified text previously had only amendments, where the original disappears and the "a" version holds the new text.
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| MPC-03a | none | Deprecated (replaces MPC-03: ~~`minPoolCost` should be set in line with the economic cost for operating a pool~~) | Removed. With `minPoolMargin` introduced (CIP-0023), the intended end state is `minPoolCost` = 0, with the margin as the fee floor; MPC-03 would stand in the way of that. MPM-04 keeps a floor: `minPoolMargin` and `minPoolCost` should not both be zero. MPC-01 already allows 0 |
-
-#### `poolRetireMaxEpoch`, epochs, existing parameter
-
-Ratified PRME-01 stands. PRME-02 is amended, taking the ratified "a" suffix for an amended guardrail:
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| PRME-02a | (y) | must not be lower than 1 | Replaces ratified PRME-02 (x - "should") "should not be lower than 1". From Dijkstra the ledger rejects a Parameter Update that sets it to 0 (`ppuWellFormed`, `eras/dijkstra/impl/src/Cardano/Ledger/Dijkstra/PParams.hs:1166`, commit `2602d861bd`), because a pool may only retire in an epoch e with current < e ≤ current + `poolRetireMaxEpoch` (`Shelley/Rules/Pool.hs:309-312`), so 0 would prevent every pool from retiring (TSC notes) |
-
-#### Peras
-
-##### `perasMinCandidateBlockAge`
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| PMCBA-01 | (y), (x) or (~ - reason) | perasMinCandidateBlockAge must not be lower than 30 slots | CIP-140 |
-| PMCBA-02 | (y), (x) or (~ - reason) | perasMinCandidateBlockAge must not be larger than 30 slots | CIP-140 |
-
-Parameter is fixed to the value proposed in CIP-140.
-
-##### `perasCertBoost`
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| PCB-01 | (y), (x) or (~ - reason) | perasCertBoost must not be lower than 15 | CIP-140 |
-| PCB-02 | (y), (x) or (~ - reason) | perasCertBoost must not be larger than 15 | CIP-140 |
-
-Parameter is fixed to the value proposed in CIP-140.
-
-##### `perasTargetCommitteeSize`
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| PTCS-01 | (y), (x) or (~ - reason) | perasTargetCommitteeSize must not be lower than 500 | CIP-140 |
-| PTCS-02 | (y), (x) or (~ - reason) | perasTargetCommitteeSize must not be larger than 1000 | CIP-140 |
-
-##### `perasHealingFactor`
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| PHF-01 | (y), (x) or (~ - reason) | perasHealingFactor must not be lower than 1 | CIP-140 |
-| PHF-02 | (y), (x) or (~ - reason) | perasHealingFactor must not be larger than 3 | CIP-140 |
-
-##### `perasQuorumThresholdSafetyMargin`
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| PQTSM-01 | (y), (x) or (~ - reason) | `perasQuorumThresholdSafetyMargin` must be lower than 0.25 | Total quorum size should not extend 1 |
-
-##### Era length
-
-| ID | Class | Guardrail | Basis / rationale |
-| :---- | :---- | :---- | :---- |
-| PE-01 | (y), (x) or (~ - reason) | epoch length must be divisible by the Peras round length ($U=90$) | CIP-140 |
-
-### 11.4 Terms the guardrails rely on
-
-The guardrails above use terms that the constitution update defines in Appendix I's terminology, so that each guardrail has a precise meaning:
-
-| Term | Defined as (summary; the constitution text is authoritative) | Source |
-| :---- | :---- | :---- |
-| Block | Extended: under Leios also called a Ranking Block (RB); "Block" means an RB unless stated otherwise | CIP-0164 |
-| Endorser Block (EB) | A supplementary block, announced by an RB, carrying references to additional transactions; its transactions become part of the chain only if it is certified and the certificate is included in a later RB | CIP-0164 |
-| Leios Committee | The Stake Pools eligible to vote on EBs during an epoch: the top Stake Pools by active stake, up to `leiosCommitteeSize`, determined once per epoch | CIP-0164 Table 3 (committee size) |
-| Leios Certificate | An aggregated proof of Leios Committee votes attesting that votes representing at least `leiosQuorumStakeThreshold` of total active stake were cast for the same EB | CIP-0164 Table 3 (quorum stake threshold) |
-
-The measured terms used by LLS-01 to LLS-03 (Endorser Block diffusion time, certified Endorser Block transmission time, Block diffusion time, transaction validation time) are defined in the constitution's Leios Timing Parameters section rather than in the terminology.
+
+### 11.3 Hard ranges at a glance
+
+The inclusive ranges the guardrails allow, with the reason for each endpoint. The guardrail text in Section 11.4 is authoritative; joint constraints also apply.
+
+| Parameter and guardrails | Hard range (inclusive) | Rationale |
+| ---- | ---- | ---- |
+| `minPoolMargin` · MPM-01/02/04 | 0% to 50% | Zero permits initialization and reliance on fixed fees. The ceiling limits the margin governance may impose on all pools. |
+| `maxPledgeLeverage` · MPL-01/02/03 | Null or 1× to 10,000× | CIP-0050 ranges from one unit of eligible stake per unit pledged to a loose cap. Null disables the cap. |
+| `maxEndorserBlockReferencesSize` · MEBRS-02/03 | 15,000 bytes to 600,000 bytes | The floor fits references for roughly a Praos block of small transactions. The ceiling bounds propagation work above the proposed 40,000-byte launch setting. |
+| `maxEndorserBlockTxsSize` · MEBTS-02/03/04/08/11 | Zero or 90,112 to 12,000,000 bytes | The positive floor preserves Praos capacity and must also cover current block-body and transaction limits. The design ceiling permits staged growth. Zero enables temporary deactivation. |
+| `maxRefScriptSizePerEndorserBlock` · MRSEB-03/04/05/09 | 1,048,576 bytes to 30,000,000 bytes | The floor preserves the Conway block allowance and must cover the prevailing block and transaction limits. The ceiling accommodates modeled M2 demand. |
+| `maxEndorserBlockExecutionUnits[memory]` · MEBEU-M-02/03/04/10 | 72,000,000 units to 7,000,000,000 units | The floor preserves the Praos block budget. The ceiling covers the modeled M2 workload of 5.4 billion units. Current block and transaction budgets also apply. |
+| `maxEndorserBlockExecutionUnits[steps]` · MEBEU-S-02/03/04/10 | 20,000,000,000 steps to 2,000,000,000,000 steps | The floor preserves the Praos step budget. CIP-0164 Table 7 supports the ceiling, above the 1.5 trillion steps modeled for M2. Current block and transaction budgets also apply. |
+| `leiosAnnouncementPeriodLength` · LAPL-01/02 | 500 ms to 2,000 ms | The floor allows header propagation. Each extra millisecond uses three milliseconds of the joint budget. Measured propagation still needs headroom. |
+| `leiosVotePeriodLength` · LVPL-01/02 | 2,000 ms to 6,000 ms | The floor allows validation and vote return. The ceiling leaves two seconds above the proposed launch setting while reserving time for diffusion. |
+| `leiosDiffusionPeriodLength` · LDPL-01/02 | 4,000 ms to 10,000 ms | The floor allows delivery before a Ranking Block references the certificate. The ceiling leaves three seconds above the proposed launch setting. |
+| `leiosCommitteeSize` · LCS-03/04/07/09 | 250 seats to 2,000 seats | The floor excludes very small committees. The ceiling permits growth as delegation shifts while bounding vote traffic. |
+| `leiosQuorumStakeThreshold` · LQST-03/04 | 68% of active stake to 90% of active stake | The rounded Praos calculation informs the floor. The ceiling leaves room for missed votes. Both bounds are script-checkable. |
+| `maxRefScriptSizePerTx` · MRST-03/04 | 204,800 bytes to 307,200 bytes | The floor preserves Conway capacity for applications. The ceiling allows 50% growth while bounding work per transaction. MRST-08 prohibits decreases. |
+| `maxRefScriptSizePerBlock` · MRSB-03/04 | 409,600 bytes to 2,097,152 bytes | The floor allows an incident response below Conway while fitting the largest permitted transaction. The ceiling allows twice the Conway block limit. |
+| `refScriptCostStride` · RSCS-03/04 | 20,480 bytes to 25,600 bytes | Shorter strides raise fees. The floor limits that increase. The ceiling preserves the Conway point at which the second tier begins. |
+| `refScriptCostMultiplier` · RSCM-02/03 | 1.2× to 1.25× | The floor preserves Conway’s 20% tier premium. The ceiling allows a measured increase in the fee on larger transactions. |
+
+### 11.4 Guardrails, verbatim from CAP-12 v8
+
+For each new parameter, the whole constitution section is reproduced: its description and its guardrails. For existing parameters and general rules, only the guardrails CAP-12 adds or changes are shown; the rest stand as ratified.
+
+#### General rules (Appendix I, section 2)
+
+PARAM-07 (y) Notwithstanding PARAM-02a, where the ledger allows a protocol parameter to be set to null (unset), its guardrails must state whether a "Parameter Update" action may set it to null. If they don't, the Guardrails Script must reject the action. Guardrails that bound the parameter's value apply only when a value is set. Setting a parameter to null, or from null to a value, counts as a change for all notice and frequency guardrails, except for a reversion under Reverting Changes (section 1).
+
+PARAM-08 (x) A Parameter Update that lowers *minFeeRefScriptCostPerByte* or *refScriptCostMultiplier*, increases *refScriptCostStride*, or increases *maxRefScriptSizePerTx*, *maxRefScriptSizePerBlock*, or *maxRefScriptSizePerEndorserBlock* must demonstrate that the resulting settings preserve reference-script denial-of-service protection.
+
+The proposal must evaluate all related changes together. It must demonstrate that nodes can process the reference-script workloads permitted by the proposed settings within the applicable protocol deadlines, with sufficient margin for variation in node performance and network conditions. It must also explain why the fees charged for those workloads remain an adequate deterrent to denial of service.
+
+#### Existing parameters: new and changed guardrails
+
+**`minPoolCost`** (economic)
+
+MPC-03a (x - "should") *minPoolCost* should be set in conjunction with *minPoolMargin*, considering the economic cost of operating a pool.
+
+**Network parameters, general** (Appendix I, section 2.3)
+
+NETWORK-02a (x - "should") Only one network parameter should be changed per epoch unless they are directly correlated, e.g., per-transaction and per-block memory unit limits. The Leios parameters are directly correlated with each other, and with the Praos limits that set their floors, and may be changed together in one epoch when detailed benchmarking/simulation confirm the combined change.
+
+NETWORK-03 (x - "unquantifiable") A "Parameter Update" action that increases *maxEndorserBlockReferencesSize*, *maxEndorserBlockTxsSize*, *maxRefScriptSizePerEndorserBlock* or *maxEndorserBlockExecutionUnits* (*memory* or *steps*) must include or reference benchmark results when it is submitted on-chain. The benchmarks must evaluate the Endorser Block configuration that would result from the action, including any concurrent changes to related parameters in that action. One benchmark may support multiple increases in the same action if it demonstrates compliance with the applicable Guardrails for each increase. Simulation may supplement the benchmarks.
+
+**`poolRetireMaxEpoch`** (technical/security)
+
+PRME-02a (y) *poolRetireMaxEpoch* must not be lower than 1
+
+##### Reference script fee per byte (minFeeRefScriptCostPerByte)
+
+The base (tier-1) fee, in lovelace per byte, for using Plutus reference scripts in a transaction.
+
+It is never zero, since a zero base rate makes the whole reference-script tiered fee zero and removes its denial-of-service protection.
+
+**Guardrails**
+
+MFRS-01a (y) *minFeeRefScriptCostPerByte* must not exceed 1,000 lovelace per byte (0.001 ada per byte)
+
+- This ensures that transactions can be paid for
+
+MFRS-02a (y) *minFeeRefScriptCostPerByte* must not be negative
+
+MFRS-03a (x - "should") To maintain a consistent level of protection against denial-of-service attacks, *minFeeRefScriptCostPerByte* should be adjusted whenever Plutus Execution prices are adjusted (*executionUnitPrices[steps/memory]*) and whenever *txFeeFixed* is adjusted
+
+MFRS-04a (x - "unquantifiable") Any changes to *minFeeRefScriptCostPerByte* must consider the implications of reducing the cost of a denial-of-service attack or increasing the maximum transaction fee
+
+MFRS-05 (y) *minFeeRefScriptCostPerByte* must not be zero
+
+MFRS-06 (x) *minFeeRefScriptCostPerByte* × *maxRefScriptSizePerBlock* must not be lower than the per-block denial-of-service cost established by detailed benchmarking/simulation
+
+MFRS-07 (x) *minFeeRefScriptCostPerByte* × *maxRefScriptSizePerEndorserBlock* must not be lower than the per-Endorser-Block denial-of-service cost established by detailed benchmarking/simulation
+
+MFRS-08 (y) *minFeeRefScriptCostPerByte* must not be lower than 15 lovelace per byte
+
+MFRS-09 (~ - no access to existing parameter values) *minFeeRefScriptCostPerByte* must not exceed *txFeePerByte*
+
+#### Economic parameters
+
+##### Minimum Pool Margin (minPoolMargin)
+
+Part of the rewards mechanism. Defines the lower bound for the pool margin (variable fee), that is, the minimum allowable percentage of rewards a pool can take. Introduced by CIP-0023, it complements *minPoolCost*, the fixed-fee floor. It is a fraction between 0 and 1.
+
+Pool registration and update certificates with a lower margin remain valid: if a pool's registered margin is less than *minPoolMargin*, then *minPoolMargin* overrides the pool's registered margin during the reward calculation. The parameter is introduced with the Dijkstra hard fork at a value of 0. Governance may subsequently set or restore a zero margin when *minPoolCost* is at least 170 ada.
+
+At a zero minimum margin, the minimum pool cost must be at least 170 ada. At a zero minimum pool cost, the minimum margin must be at least 4%. MPM-04 sets the minimum for intermediate combinations.
+
+**Guardrails**
+
+MPM-01 (y) *minPoolMargin* must not be negative
+
+MPM-02 (y) *minPoolMargin* must not exceed 0.5 (50%)
+
+MPM-03 (x - "should") *minPoolMargin* should be set in conjunction with *minPoolCost*, considering both delegator rewards and the economic viability of operating a pool
+
+MPM-04 (~ - no access to existing parameter values) A Parameter Update that changes *minPoolCost*, *minPoolMargin*, or both must leave the resulting values satisfying the following constraint, with *minPoolCost* expressed in ada and *minPoolMargin* expressed as a fraction between 0 and 1:
+
+(*minPoolCost* / 170) + (*minPoolMargin* / 0.04) ≥ 1
+
+MPM-05 (x - "should") An increase to *minPoolMargin* should be announced at least 18 epochs (approximately 3 months) in advance, together with an analysis of the effect on pool and delegator rewards
+
+MPM-06 (~ - no access to change history) *minPoolMargin* must not be changed more than once in any 36-epoch period (approximately 6 months)
+
+#### Leios parameters
+
+##### Maximum Endorser Block Size (maxEndorserBlockReferencesSize)
+
+The maximum size, in bytes, of an Endorser Block itself: the list of transaction references it carries, not the transactions those references point to. It limits Endorser Block size to ensure timely diffusion, and prevents issues with many small transactions. CIP-0164 calls this the maximum endorser block size; the parameter is named after what it bounds, the list of transaction references.
+
+**Guardrails**
+
+MEBRS-01 (y) *maxEndorserBlockReferencesSize* must not be negative
+
+MEBRS-02 (y) *maxEndorserBlockReferencesSize* must not be lower than 15,000 bytes
+
+MEBRS-03 (y) *maxEndorserBlockReferencesSize* must not exceed 600,000 bytes
+
+MEBRS-04 (x - "should") *maxEndorserBlockReferencesSize* should be large enough to reference transactions filling *maxEndorserBlockTxsSize*, given the expected transaction sizes
+
+MEBRS-05 (x - "unquantifiable") Any increase to *maxEndorserBlockReferencesSize* must be confirmed by detailed benchmarking/simulation showing that LLS-01 continues to hold
+
+MEBRS-06 (x - "should") *maxEndorserBlockReferencesSize* should be changed by at most 120,000 bytes per epoch (5 days)
+
+MEBRS-07 (y) *maxEndorserBlockReferencesSize* must not be zero
+
+MEBRS-08 (x - exceptional circumstances) *maxEndorserBlockReferencesSize* must not be decreased, other than in exceptional circumstances where there are potential problems with security, performance, functionality or long-term sustainability
+
+##### Maximum Total Transaction Size per Endorser Block (maxEndorserBlockTxsSize)
+
+The maximum total size, in bytes, of the transactions that can be endorsed by a single Endorser Block. It limits the total transaction payload so that an Endorser Block and its transactions can diffuse and be validated before voting on it closes. It does not change the maximum size of individual transactions: *maxTxSize* remains unchanged and continues to limit individual transaction sizes.
+
+Setting this parameter to zero temporarily deactivates Leios upon enactment, as provided in MEBTS-11. A positive setting is never lower than *maxTxSize*, so that any valid transaction can be endorsed by an Endorser Block.
+
+**Guardrails**
+
+MEBTS-01 (y) *maxEndorserBlockTxsSize* must not be negative
+
+MEBTS-02 (~ - no access to existing parameter values) When *maxEndorserBlockTxsSize* is positive, it must be at least *maxBlockBodySize*
+
+MEBTS-03 (y) *maxEndorserBlockTxsSize* must not exceed 12,000,000 bytes
+
+MEBTS-04 (~ - no access to existing parameter values) When *maxEndorserBlockTxsSize* is positive, it must not be lower than *maxTxSize*
+
+MEBTS-05 (x - "unquantifiable") A change that sets *maxEndorserBlockTxsSize* to a positive value must be confirmed by detailed benchmarking/simulation demonstrating that, with an Endorser Block using all the transaction bytes this limit allows, LLS-01 and LLS-02 continue to hold
+
+MEBTS-06 (x - "should") Between positive settings, *maxEndorserBlockTxsSize* should be changed by at most 1,000,000 bytes per epoch (5 days)
+
+MEBTS-07 (x - exceptional circumstances) *maxEndorserBlockTxsSize* must not be decreased, other than in exceptional circumstances where there are potential problems with security, performance, functionality or long-term sustainability
+
+MEBTS-08 (y) *maxEndorserBlockTxsSize* must be either zero or at least 90,112 bytes
+
+MEBTS-09 (x - "should") A proposal to increase *maxEndorserBlockTxsSize* from a positive setting should explain why the additional capacity is warranted, considering observed utilisation, expected demand and the cost to Stake Pool Operators. A proposal to restore a value above the last positive setting before deactivation should provide the same explanation for the additional capacity.
+
+MEBTS-10 (x) A governance action to increase *maxEndorserBlockTxsSize* must be supported by a published benchmark showing that Endorser Blocks at the proposed setting are validated within the voting window and certified at the expected rate. The benchmark report must describe the ledger state, workload and network conditions used and explain how they represent the mainnet conditions relevant to validation and certification.
+
+MEBTS-11 (x) *maxEndorserBlockTxsSize* may be set to zero only to deactivate Leios temporarily in response to an issue attributable to Leios that puts the liveness, security or normal operation of Cardano at risk. The deactivation proposal must identify who assessed the incident and explain the evidence for attributing the issue to Leios and concluding that it puts Cardano at risk. Once that risk is resolved, a Parameter Update restoring a positive value must be submitted without undue delay. The restoration proposal must explain the basis for concluding that the risk has been resolved. The proposed restoration value should be no more than 1,000,000 bytes above the last positive value before deactivation.
+
+##### Endorser Block Reference Script Size (maxRefScriptSizePerEndorserBlock)
+
+The maximum total size, in bytes, of reference scripts used by the transactions endorsed by a single Endorser Block. It is the Endorser Block analogue of *maxRefScriptSizePerBlock*: it bounds the script bytes that must be loaded from the UTxO and evaluated per Endorser Block, which the Endorser Block's own size does not account for.
+
+It is never lower than *maxRefScriptSizePerTx*, so that any valid transaction can be included in an Endorser Block.
+
+**Guardrails**
+
+MRSEB-01 (y) *maxRefScriptSizePerEndorserBlock* must not be negative
+
+MRSEB-02 (y) *maxRefScriptSizePerEndorserBlock* must not be zero
+
+MRSEB-03 (y) *maxRefScriptSizePerEndorserBlock* must not exceed 30,000,000 bytes
+
+MRSEB-04 (~ - no access to existing parameter values) *maxRefScriptSizePerEndorserBlock* must not be lower than *maxRefScriptSizePerBlock*
+
+MRSEB-05 (~ - no access to existing parameter values) *maxRefScriptSizePerEndorserBlock* must not be lower than *maxRefScriptSizePerTx*
+
+MRSEB-06 (x - "unquantifiable") Any increase to *maxRefScriptSizePerEndorserBlock* must be confirmed by detailed benchmarking/simulation demonstrating that, with an Endorser Block using all the reference-script bytes this limit allows, LLS-01 continues to hold
+
+MRSEB-07 (x - "should") *maxRefScriptSizePerEndorserBlock* should be changed by at most 8,000,000 bytes per epoch (5 days)
+
+MRSEB-08 (x - exceptional circumstances) *maxRefScriptSizePerEndorserBlock* must not be decreased, other than in exceptional circumstances where there are potential problems with security, performance, functionality or long-term sustainability
+
+MRSEB-09 (y) *maxRefScriptSizePerEndorserBlock* must not be lower than 1,048,576 bytes
+
+##### Endorser Block Memory Unit Limits (maxEndorserBlockExecutionUnits[memory])
+
+The maximum memory allowed for Plutus scripts in a single Endorser Block. It limits memory resources per Endorser Block to ensure timely validation. It is a per-Endorser-Block limit, distinct from the per-block limit (*maxBlockExecutionUnits[memory]*) and the per-transaction limit (*maxTxExecutionUnits[memory]*), which are unchanged. The memory and steps limits are carried together as a single parameter, so an update to either carries both.
+
+It is never lower than *maxTxExecutionUnits[memory]*, so that any valid transaction can be endorsed by an Endorser Block. It is set together with *maxEndorserBlockExecutionUnits[steps]*, so that an Endorser Block using both limits in full still satisfies LLS-01.
+
+**Guardrails**
+
+MEBEU-M-01 (y) *maxEndorserBlockExecutionUnits[memory]* must not be negative
+
+MEBEU-M-02 (~ - no access to existing parameter values) *maxEndorserBlockExecutionUnits[memory]* must be at least *maxBlockExecutionUnits[memory]*
+
+MEBEU-M-03 (y) *maxEndorserBlockExecutionUnits[memory]* must not exceed 7,000,000,000 units
+
+MEBEU-M-04 (~ - no access to existing parameter values) *maxEndorserBlockExecutionUnits[memory]* must not be lower than *maxTxExecutionUnits[memory]*
+
+MEBEU-M-05 (x - "unquantifiable") Any change to *maxEndorserBlockExecutionUnits[memory]* must be confirmed by detailed benchmarking/simulation demonstrating that, with an Endorser Block using all the memory this limit allows, LLS-01 and LLS-02 continue to hold
+
+MEBEU-M-06 (x - "should") *maxEndorserBlockExecutionUnits[memory]* should be set together with *maxEndorserBlockExecutionUnits[steps]*
+
+MEBEU-M-07 (x - "should") *maxEndorserBlockExecutionUnits[memory]* should be changed by at most 1,800,000,000 units per epoch (5 days)
+
+MEBEU-M-08 (y) *maxEndorserBlockExecutionUnits[memory]* must not be zero
+
+MEBEU-M-09 (x - exceptional circumstances) *maxEndorserBlockExecutionUnits[memory]* must not be decreased, other than in exceptional circumstances where there are potential problems with security, performance, functionality or long-term sustainability
+
+MEBEU-M-10 (y) *maxEndorserBlockExecutionUnits[memory]* must not be lower than 72,000,000 units
+
+##### Endorser Block CPU Unit Limits (maxEndorserBlockExecutionUnits[steps])
+
+The maximum computational steps allowed for Plutus scripts in a single Endorser Block. It limits computational resources per Endorser Block to ensure timely validation. It is a per-Endorser-Block limit, distinct from the per-block limit (*maxBlockExecutionUnits[steps]*) and the per-transaction limit (*maxTxExecutionUnits[steps]*), which are unchanged.
+
+It is never lower than *maxTxExecutionUnits[steps]*, so that any valid transaction can be endorsed by an Endorser Block. It is set together with *maxEndorserBlockExecutionUnits[memory]*, so that an Endorser Block using both limits in full still satisfies LLS-01.
+
+**Guardrails**
+
+MEBEU-S-01 (y) *maxEndorserBlockExecutionUnits[steps]* must not be negative
+
+MEBEU-S-02 (~ - no access to existing parameter values) *maxEndorserBlockExecutionUnits[steps]* must be at least *maxBlockExecutionUnits[steps]*
+
+MEBEU-S-03 (y) *maxEndorserBlockExecutionUnits[steps]* must not exceed 2,000,000,000,000 units
+
+MEBEU-S-04 (~ - no access to existing parameter values) *maxEndorserBlockExecutionUnits[steps]* must not be lower than *maxTxExecutionUnits[steps]*
+
+MEBEU-S-05 (x - "unquantifiable") Any change to *maxEndorserBlockExecutionUnits[steps]* must be confirmed by detailed benchmarking/simulation demonstrating that, with an Endorser Block using all the steps this limit allows, LLS-01 and LLS-02 continue to hold
+
+MEBEU-S-06 (x - "should") *maxEndorserBlockExecutionUnits[steps]* should be set together with *maxEndorserBlockExecutionUnits[memory]*
+
+MEBEU-S-07 (x - "should") *maxEndorserBlockExecutionUnits[steps]* should be changed by at most 450,000,000,000 units per epoch (5 days)
+
+MEBEU-S-08 (y) *maxEndorserBlockExecutionUnits[steps]* must not be zero
+
+MEBEU-S-09 (x - exceptional circumstances) *maxEndorserBlockExecutionUnits[steps]* must not be decreased, other than in exceptional circumstances where there are potential problems with security, performance, functionality or long-term sustainability
+
+MEBEU-S-10 (y) *maxEndorserBlockExecutionUnits[steps]* must not be lower than 20,000,000,000 units
+
+##### Leios Timing Parameters
+
+The three Leios timing parameters below, the header diffusion period length (L_hdr, *leiosAnnouncementPeriodLength*), the voting period length (L_vote, *leiosVotePeriodLength*) and the diffusion period length (L_diff, *leiosDiffusionPeriodLength*), are expressed in milliseconds. Voting on an Endorser Block starts 3 × L_hdr after the Block announcing it and lasts L_vote. A Leios Certificate for that Endorser Block can be included in a Block no earlier than 3 × L_hdr + L_vote + L_diff after it was announced; that total is converted to a whole number of slots by dividing it by the slot length and rounding up.
+
+The parameters are tightly coupled through the guardrails below, so a change to any one of them must be evaluated against the values of the other two. They may nevertheless be changed individually or together: the guardrails are conditions on the values that result from a change, not a requirement to change all three.
+
+The joint guardrails ensure that Leios Committee members can receive and validate an Endorser Block before voting on it ends, and that every honest node receives a certified Endorser Block in time to process a Block that includes its certificate within the Block diffusion time. Larger Endorser Blocks take longer to diffuse, so changes to the Endorser Block limits are checked against these guardrails too.
+
+They also keep the total, in slots, below the expected number of slots between Blocks. Intervals between Blocks are random, so the longer this total, the larger the share of Blocks produced before a certificate can be included.
+
+The guardrails refer to the following measured characteristics of the network and the ledger. They are not protocol parameters: each is established by detailed benchmarking/simulation, and may change as the network evolves.
+
+- *Endorser Block diffusion time*: the time for an Endorser Block to be transmitted and validated network-wide under favourable network conditions, as defined through testnet validation
+
+- *certified Endorser Block transmission time*: the worst-case time for a certified Endorser Block to reach all honest nodes, starting from the stake that voted for it
+
+- *Block diffusion time*: the time for a Block to propagate and be adopted network-wide
+
+- *transaction validation time*: the standard Praos transaction validation time for Ranking Block processing
+
+**Guardrails**
+
+LLS-01 (x) 3 × *leiosAnnouncementPeriodLength* + *leiosVotePeriodLength* must exceed the Endorser Block diffusion time. This must continue to hold after any change to the timing parameters or to *maxEndorserBlockReferencesSize*, *maxEndorserBlockTxsSize*, *maxEndorserBlockExecutionUnits* or *maxRefScriptSizePerEndorserBlock*
+
+LLS-02 (x) 3 × *leiosAnnouncementPeriodLength* + *leiosVotePeriodLength* + *leiosDiffusionPeriodLength* + (Block diffusion time − transaction validation time) must exceed the certified Endorser Block transmission time
+
+LLS-03 (~ - no access to existing parameter values) 3 × *leiosAnnouncementPeriodLength* + *leiosVotePeriodLength* + *leiosDiffusionPeriodLength*, converted to a whole number of slots by dividing it by the slot length and rounding up, must be lower than 1 divided by the active slot coefficient, the expected number of slots between Blocks. At the current active slot coefficient of 0.05 and slot length of one second, the total must not exceed 19 seconds. This joint limit applies in addition to the individual ceilings in LAPL-02, LVPL-02 and LDPL-02.
+
+##### Leios Header Diffusion Period Length (leiosAnnouncementPeriodLength)
+
+The duration, in milliseconds, for Block headers to propagate network-wide (L_hdr). It must accommodate header propagation for equivocation detection: voting starts three header diffusion periods after a Block announces an Endorser Block, one for each of initial header propagation, conflicting header propagation and equivocation evidence propagation.
+
+**Guardrails**
+
+LAPL-01 (y) *leiosAnnouncementPeriodLength* must not be lower than 500 milliseconds
+
+LAPL-02 (y) *leiosAnnouncementPeriodLength* must not exceed 2,000 milliseconds
+
+LAPL-03 (y) *leiosAnnouncementPeriodLength* must not be negative
+
+LAPL-04 (x) *leiosAnnouncementPeriodLength* must exceed the time it takes a Block header to propagate network-wide, with headroom for adverse network conditions, as measured by detailed benchmarking/simulation
+
+LAPL-05 (x) Any change to *leiosAnnouncementPeriodLength* must be evaluated together with the values of *leiosVotePeriodLength* and *leiosDiffusionPeriodLength* that will apply alongside it, and validated via simulation against LLS-01 to LLS-03. The three parameters may be changed individually or together
+
+LAPL-06 (y) *leiosAnnouncementPeriodLength* must not be zero
+
+##### Leios Voting Period Length (leiosVotePeriodLength)
+
+The duration, in milliseconds, during which Leios Committee members can vote on Endorser Blocks (L_vote). It must accommodate Endorser Block propagation and validation time, and is set to the minimum value that ensures honest parties can participate in voting.
+
+**Guardrails**
+
+LVPL-01 (y) *leiosVotePeriodLength* must not be lower than 2,000 milliseconds
+
+LVPL-02 (y) *leiosVotePeriodLength* must not exceed 6,000 milliseconds
+
+LVPL-03 (y) *leiosVotePeriodLength* must not be negative
+
+LVPL-04 (x) *leiosVotePeriodLength* must be long enough for Leios Committee members to receive and validate an Endorser Block and for their votes to diffuse to Block producers, as shown by detailed benchmarking/simulation
+
+LVPL-05 (x) Any change to *leiosVotePeriodLength* must be evaluated together with the values of *leiosAnnouncementPeriodLength* and *leiosDiffusionPeriodLength* that will apply alongside it, and validated via simulation against LLS-01 to LLS-03. The three parameters may be changed individually or together
+
+LVPL-06 (y) *leiosVotePeriodLength* must not be zero
+
+##### Leios Diffusion Period Length (leiosDiffusionPeriodLength)
+
+The additional duration, in milliseconds, after voting that ensures network-wide availability of a certified Endorser Block (L_diff). It is derived from the fundamental safety constraint, and relies on the network assumption that data known to more than 25% of nodes propagates fully within this time.
+
+**Guardrails**
+
+LDPL-01 (y) *leiosDiffusionPeriodLength* must not be lower than 4,000 milliseconds
+
+LDPL-02 (y) *leiosDiffusionPeriodLength* must not exceed 10,000 milliseconds
+
+LDPL-03 (y) *leiosDiffusionPeriodLength* must not be negative
+
+LDPL-04 (x) *leiosDiffusionPeriodLength* must be long enough for a certified Endorser Block to reach all honest nodes before a Block that includes its certificate needs to be processed, as shown by detailed benchmarking/simulation
+
+LDPL-05 (x) Any change to *leiosDiffusionPeriodLength* must be evaluated together with the values of *leiosAnnouncementPeriodLength* and *leiosVotePeriodLength* that will apply alongside it, and validated via simulation against LLS-01 to LLS-03. The three parameters may be changed individually or together
+
+LDPL-06 (y) *leiosDiffusionPeriodLength* must not be zero
+
+##### Leios Committee Size (leiosCommitteeSize)
+
+The number of top-stake Stake Pools seated on each epoch's Leios Committee (N_c). The value is a whole number of seats (e.g., 900), not a stake fraction. It directly bounds the number of votes per Endorser Block and the size of a Leios Certificate.
+
+When committee size or quorum is set, the seated Stake Pools must cover a share of total active stake at least 10 percentage points above quorum under the prevailing stake distribution. This margin allows for seated Stake Pools that are offline, have no registered voting key, or vote too late.
+
+**Guardrails**
+
+LCS-01 (y) *leiosCommitteeSize* must not be negative
+
+LCS-02 (y) *leiosCommitteeSize* must not be zero
+
+LCS-03 (y) *leiosCommitteeSize* must not be lower than 250 (seats)
+
+LCS-04 (x) When *leiosCommitteeSize* or *leiosQuorumStakeThreshold* is set, the share of total active stake held by the seated Stake Pools under the prevailing stake distribution must be at least 10 percentage points above *leiosQuorumStakeThreshold*.
+
+LCS-05 (x - "unquantifiable") The impact of any increase to *leiosCommitteeSize* must be confirmed by detailed benchmarking/simulation, to show that the resulting vote traffic per Endorser Block still diffuses within *leiosVotePeriodLength*
+
+LCS-06 (x) Any change to *leiosCommitteeSize* must be supported by an analysis of the prevailing stake distribution showing that LCS-04 continues to hold
+
+LCS-07 (x) *leiosCommitteeSize* and *leiosQuorumStakeThreshold* must be evaluated jointly. A proposal to change either parameter must include an analysis showing that the resulting settings meet LCS-04 under the prevailing stake distribution.
+
+LCS-08 (x - "should") *leiosCommitteeSize* should be reviewed whenever *stakePoolTargetNum*, *maxPledgeLeverage* or the stake distribution change materially
+
+LCS-09 (y) *leiosCommitteeSize* must not exceed 2,000 (seats)
+
+##### Leios Quorum Stake Threshold (leiosQuorumStakeThreshold)
+
+The minimum fraction of total active stake that must be represented by votes in a Leios Certificate (τ). The permitted range is 0.68 to 0.9 inclusive, expressed as a fraction of total active stake (e.g., 0.75 represents 75% of total active stake).
+
+It is safety-critical. It must be lower than the stake coverage of the seated Leios Committee. It must also exceed the adversarial stake that the protocol tolerates by a sizable margin, because the honest stake above that margin is what guarantees that a certified Endorser Block is held widely enough to reach all honest nodes by the end of the diffusion period.
+
+**Guardrails**
+
+LQST-03 (y) *leiosQuorumStakeThreshold* must not be lower than 0.68 (68%)
+
+LQST-04 (y) *leiosQuorumStakeThreshold* must not exceed 0.9 (90%)
+
+LQST-05 (x) *leiosQuorumStakeThreshold* must be strictly lower than the share of active stake held by the Stake Pools seated under *leiosCommitteeSize*, under the prevailing stake distribution
+
+LQST-06 (x) Any decrease to *leiosQuorumStakeThreshold* must be accompanied by a security analysis demonstrating that the honest stake guaranteed to hold a certified Endorser Block, *leiosQuorumStakeThreshold* minus the adversarial stake the protocol tolerates, remains large enough for LLS-02 to hold
+
+LQST-07 (x) *leiosQuorumStakeThreshold* and *leiosCommitteeSize* must be evaluated jointly; any change to either must be accompanied by a combined security analysis demonstrating that the joint settings satisfy the Leios protocol safety and liveness requirements
+
+LQST-08 (x - "unquantifiable") Any change to *leiosQuorumStakeThreshold* must be confirmed by detailed benchmarking/simulation
+
+LQST-09 (x - "should") *leiosQuorumStakeThreshold* should not normally be changed more than once in any 18-epoch period (approximately 3 months).
+
+#### Reference-script parameters
+
+##### Reference Script Protection Parameters
+
+The following four parameters govern the reference-script denial-of-service protections that were introduced as a security update during the Conway era. In the Conway ledger their values are fixed constants that no governance action can change. From the Dijkstra hard fork they become updatable protocol parameters, and the guardrails below constrain how governance may set them. They operate alongside *minFeeRefScriptCostPerByte* (defined above), which sets the base per-byte price to which the tiered reference-script fee is applied.
+
+##### Maximum Reference Script Size Per Transaction (maxRefScriptSizePerTx)
+
+The maximum total size, in bytes, of all reference scripts a single transaction may use. Each reference is counted separately, even when the same script is referenced more than once. A transaction whose combined reference-script size exceeds this limit is invalid. In the Conway ledger this value is fixed at 204,800 bytes; from the Dijkstra hard fork it becomes governable. It works together with the reference-script tiered fee (see *minFeeRefScriptCostPerByte*, *refScriptCostStride*, and *refScriptCostMultiplier*) and with the per-block limit (*maxRefScriptSizePerBlock*). The ledger represents it as an unsigned 32-bit integer (0 to 4,294,967,295 bytes).
+
+A transaction is never permitted more reference-script data than an entire Block or Endorser Block, so that any valid transaction can be included in either. The limit is never decreased, so that funds locked by scripts that must be supplied as reference scripts remain spendable. Increases are reviewed together with the reference-script tiered fee parameters, so that denial-of-service protection is preserved.
+
+**Guardrails**
+
+MRST-01 (y) *maxRefScriptSizePerTx* must not be negative
+
+MRST-02 (y) *maxRefScriptSizePerTx* must not be zero
+
+MRST-03 (y) *maxRefScriptSizePerTx* must not exceed 307,200 bytes
+
+MRST-04 (y) *maxRefScriptSizePerTx* must not be lower than 204,800 bytes
+
+MRST-05 (~ - no access to existing parameter values) *maxRefScriptSizePerTx* must not exceed *maxRefScriptSizePerBlock*
+
+MRST-06 (x - "should") Any increase to *maxRefScriptSizePerTx* should be reviewed together with the reference-script tiered fee parameters (*minFeeRefScriptCostPerByte*, *refScriptCostStride*, *refScriptCostMultiplier*)
+
+MRST-07 (~ - no access to existing parameter values) *maxRefScriptSizePerTx* must not exceed *maxRefScriptSizePerEndorserBlock*
+
+MRST-08 (~ - no access to existing parameter values) *maxRefScriptSizePerTx* must not be decreased
+
+MRST-09 (x - "unquantifiable") Any increase to *maxRefScriptSizePerTx* must be confirmed by detailed benchmarking/simulation demonstrating that the validation cost of a transaction using the maximum permitted reference-script size remains within the processing constraints of nodes
+
+MRST-10 (x - "should") *maxRefScriptSizePerTx* should not be increased by more than 25,600 bytes in any epoch
+
+MRST-11 (~ - no access to existing parameter values) *maxRefScriptSizePerTx* must not be lower than *maxTxSize*
+
+##### Maximum Reference Script Size Per Block (maxRefScriptSizePerBlock)
+
+The maximum total size, in bytes, of all reference scripts referenced by all transactions in a single block, counted with multiplicity. A block whose combined reference-script size exceeds this limit is invalid. This parameter bounds the reference-script validation work that a single block can impose on nodes. In the Conway ledger this value is fixed at 1,048,576 bytes; from the Dijkstra hard fork it becomes governable. The ledger represents it as an unsigned 32-bit integer (0 to 4,294,967,295 bytes).
+
+It is never lower than *maxRefScriptSizePerTx*, so that any valid transaction can be included in a Block.
+
+**Guardrails**
+
+MRSB-01 (y) *maxRefScriptSizePerBlock* must not be negative
+
+MRSB-02 (y) *maxRefScriptSizePerBlock* must not be zero
+
+MRSB-03 (y) *maxRefScriptSizePerBlock* must not exceed 2,097,152 bytes
+
+MRSB-04 (y) *maxRefScriptSizePerBlock* must not be lower than 409,600 bytes
+
+MRSB-05 (~ - no access to existing parameter values) *maxRefScriptSizePerBlock* must not be lower than *maxRefScriptSizePerTx*
+
+MRSB-06 (x - "unquantifiable") Any increase to *maxRefScriptSizePerBlock* must be confirmed by detailed benchmarking/simulation demonstrating that the reference-script validation cost of a maximally-filled Block remains within the processing constraints of nodes
+
+MRSB-07 (x - "should") *maxRefScriptSizePerBlock* should be changed by at most 262,144 bytes per epoch (5 days)
+
+MRSB-08 (x - exceptional circumstances) *maxRefScriptSizePerBlock* must not be decreased, other than in exceptional circumstances where there are potential problems with security, performance, functionality or long-term sustainability
+
+##### Reference Script Cost Stride (refScriptCostStride)
+
+The increment size, in bytes, over which the per-byte price of reference scripts grows. Reference-script fees follow a tiered, stepwise-exponential schedule: the first *refScriptCostStride* bytes of a transaction's reference scripts are priced at the base rate (*minFeeRefScriptCostPerByte*), and each subsequent stride of *refScriptCostStride* bytes is priced at the previous tier's rate multiplied by *refScriptCostMultiplier*. A smaller stride makes fees escalate more steeply with reference-script size; a larger stride approaches a flat per-byte fee. In the Conway ledger this value is fixed at 25,600 bytes; from the Dijkstra hard fork it becomes governable. The ledger represents it as a non-zero unsigned 32-bit integer (1 to 4,294,967,295 bytes); a stride of zero is rejected by the ledger encoding before any guardrail is consulted.
+
+The stride is kept lower than *maxRefScriptSizePerTx*, so that transactions using large reference scripts reach the higher pricing steps of the fee curve. It is set together with *refScriptCostMultiplier* and *minFeeRefScriptCostPerByte*, so that the reference-script tiered fee continues to make large reference-script transactions progressively more expensive, preserving denial-of-service protection.
+
+**Guardrails**
+
+RSCS-01 (y) *refScriptCostStride* must not be zero
+
+RSCS-02 (y) *refScriptCostStride* must not be negative
+
+RSCS-03 (y) *refScriptCostStride* must not exceed 25,600 bytes
+
+RSCS-04 (y) *refScriptCostStride* must not be lower than 20,480 bytes
+
+RSCS-05 (~ - no access to existing parameter values) *refScriptCostStride* must be lower than *maxRefScriptSizePerTx*
+
+RSCS-06 (x - "should") *refScriptCostStride* should be set together with *refScriptCostMultiplier* and *minFeeRefScriptCostPerByte*
+
+RSCS-07 (x - "unquantifiable") Any change to *refScriptCostStride* must be confirmed by detailed benchmarking/simulation demonstrating that the reference-script denial-of-service protection is preserved. A proposed decrease to *refScriptCostStride* must also quantify the effect on reference-script fees for existing mainnet workloads and for a transaction using the maximum permitted reference-script size.
+
+##### Reference Script Cost Multiplier (refScriptCostMultiplier)
+
+The growth factor applied to the per-byte reference-script price at each successive stride (*refScriptCostStride*). Strides are numbered starting at 1. Each byte in stride *k* is charged at the base rate (*minFeeRefScriptCostPerByte*) multiplied by *refScriptCostMultiplier* raised to the power (*k* − 1). The first stride has exponent 0, so every byte in it is charged at the base rate. The second stride has exponent 1, so every byte in it is charged at the base rate multiplied by *refScriptCostMultiplier*. A value of 1.0 yields a flat per-byte fee; values above 1.0 make each additional stride of reference-script data progressively more expensive. In the Conway ledger this value is fixed at 1.2; from the Dijkstra hard fork it becomes governable. The ledger represents it as a positive rational number (strictly greater than zero); a multiplier of zero is rejected by the ledger encoding before any guardrail is consulted.
+
+The 1.2 floor makes each successive tier at least 20% more expensive per byte, preserving the Conway price increase between tiers. It is set together with *refScriptCostStride* and *minFeeRefScriptCostPerByte*, to preserve the intended denial-of-service protection of the reference-script tiered fee.
+
+**Guardrails**
+
+RSCM-01 (y) *refScriptCostMultiplier* must not be negative
+
+RSCM-02 (y) *refScriptCostMultiplier* must not be lower than 1.2
+
+RSCM-03 (y) *refScriptCostMultiplier* must not exceed 1.25
+
+RSCM-04 (x - "should") *refScriptCostMultiplier* should be set together with *refScriptCostStride* and *minFeeRefScriptCostPerByte*
+
+RSCM-05 (x - "unquantifiable") Any change to *refScriptCostMultiplier* must be confirmed by detailed benchmarking/simulation demonstrating that the reference-script denial-of-service protection is preserved
+
+RSCM-06 (y) *refScriptCostMultiplier* must not be zero
+
+#### Technical/security parameters
+
+##### Maximum Pledge Leverage (maxPledgeLeverage)
+
+Part of the rewards mechanism; provides protection against Sybil attack. Caps a pool's reward-eligible stake at the lower of the saturation point (1 / *stakePoolTargetNum*) and *maxPledgeLeverage* times the pool's pledge, so a pool reaches full rewards only when its pledge is proportionate to its stake. Stake above *maxPledgeLeverage* times the pool's pledge earns no rewards, for the operator or its delegators. Introduced by CIP-0050.
+
+It may be unset (null). It is introduced unset at the Dijkstra hard fork, which leaves the rewards calculation as it was in earlier eras, and the cap takes effect only once a "Parameter Update" action sets a value. When set, it is a ratio between 1 and 10,000, the range given in CIP-0050. A "Parameter Update" action may also return it to unset, which removes the cap again. Notice should be given before it is first set, lowered or unset, so that pool operators and delegators can rebalance before rewards are affected.
+
+**Guardrails**
+
+MPL-01 (y) *maxPledgeLeverage*, when set, must not be lower than 1
+
+MPL-02 (y) *maxPledgeLeverage*, when set, must not exceed 10,000
+
+MPL-03 (y) *maxPledgeLeverage* may be set to null (unset); the Guardrails Script must accept a null value, and MPL-01 and MPL-02 apply only when a value is set
+
+MPL-04 (x - "should") *maxPledgeLeverage* should be set in conjunction with *stakePoolTargetNum* and the prevailing *poolPledgeInfluence*
+
+MPL-05 (x - "should") A change that first sets, lowers or unsets *maxPledgeLeverage* should be announced at least 18 epochs (approximately 3 months) in advance, together with an analysis of the delegated stake that would lose reward eligibility. Where the change proposes a leverage value, the analysis should also compare the total stake that could earn rewards under that value with the amount of ada that could be staked, taking into account each pool's pledge and saturation limit.
+
+MPL-06 (~ - no access to change history) *maxPledgeLeverage* must not be changed, including set to or from null, more than once in any 36-epoch period (approximately 6 months)
+
+MPL-07 (y) *maxPledgeLeverage*, when set, must not be negative
+
+### 11.5 Terms the guardrails rely on
+
+CAP-12 adds these definitions to Appendix I's terminology and extends three existing ones, verbatim:
+
+Block. A container of data produced by a Stake Pool that includes, at minimum, a header. Block production and block forging are used interchangeably. Under the Leios protocol, a Block is also referred to as a Ranking Block (RB), to distinguish it from an Endorser Block. Blocks form the chain exactly as before; under the Leios protocol a Block may additionally announce an Endorser Block and may include a Leios Certificate for a previously announced one. Unless expressly stated otherwise, the term Block refers to a Ranking Block and not to an Endorser Block.
+
+Endorser Block (EB). Under the Leios protocol, a supplementary block, produced by the same Stake Pool that produced the Ranking Block announcing it, which carries references to additional transactions (rather than the transactions themselves) in order to increase transaction throughput beyond what a Ranking Block can include directly. An Endorser Block is validated and voted on by the Leios Committee; its referenced transactions become part of the Cardano Blockchain only if it gathers sufficient votes to be certified and the resulting Leios Certificate is included in a subsequent Ranking Block. An Endorser Block that is not certified in time is discarded, and its transactions remain eligible for inclusion in later blocks.
+
+Leios Committee. The set of Stake Pools eligible to vote on Endorser Blocks during an epoch: the Stake Pools with the most active stake, up to the number set by *leiosCommitteeSize*, determined once per epoch.
+
+Leios Certificate. An aggregated cryptographic proof, composed of Leios Committee votes, that attests that votes representing at least *leiosQuorumStakeThreshold* of total active stake were cast for the same Endorser Block.
+
+Protocol Parameters. Protocol settings that define how the Cardano Blockchain functions; modifiable through applicable governance processes. Some protocol parameters may be unset (null), meaning they have no value; what that means for a parameter is given in its description.
+
+Benchmarking. Benchmarking refers to careful system level performance evaluation that is designed to show *a priori* that, for example, 95% of blocks will be diffused across a global network of Cardano Blockchain nodes within the required 5s time interval in all cases. This may require construction of specific test workflows and execution on a large test network of Cardano Blockchain nodes, simulating a global Cardano Blockchain network. Where the Leios protocol is active, Benchmarking must also show that Endorser Block diffusion and validation, and certified Endorser Block transmission, meet the timing requirements in LLS-01 and LLS-02, without degrading Block diffusion.
+
+Reverting Changes. Where performance monitoring shows that actual network behavior following a change is inconsistent with the performance requirements for the Cardano Blockchain, then the change must be reverted to its previous state if that is possible. For example, if the block size is increased from 100KB to 120KB and 95% of blocks are no longer diffused within 5s, then a change must be made to revert the block size to 100KB. If this is not possible, then one or more alternative changes must be made that will ensure that the performance requirements are met. A Parameter Update that only reverts a parameter to its previous value, including returning it to null where it was previously unset, is exempt from the notice, frequency and rate-of-change guardrails that apply to that parameter when the change being reverted has caused problems with security, performance, functionality or long-term sustainability. These include the guardrails set for a list or group the parameter belongs to. Such a Parameter Update must be accompanied by monitoring evidence or supporting analysis of those problems, and of why reverting the change is the better course.
+
+The measured terms used by LLS-01 to LLS-03 (Endorser Block diffusion time, certified Endorser Block transmission time, Block diffusion time, transaction validation time) are defined in the Leios Timing Parameters section above.
 
 ---
 
 ## 12. Initial settings
 
-**To be filled in.** Values proposed so far are recorded here until agreed.
+The values each new parameter takes at the Dijkstra hard fork, set in the Dijkstra genesis file (ratified HARDFORK-06). Each must lie within the guardrails of Section 11.
 
-### 12.1 Peras, proposed by the Peras team
+### 12.1 Leios
 
-The ledger defines no defaults; these values would be set in Dijkstra genesis. They take effect only once Peras is activated at the intra-era PV13.
+IO's proposal to the Parameters Committee. Timing and resource figures were measured on Leios release-candidate builds; IO will run the full set on the hard-fork node before the genesis file is fixed.
 
-| Ledger name | Proposed initial value |
-| :---- | ----: |
-| `perasMinCandidateBlockAge` | 30 slots |
-| `perasHealingFactor` | 2 |
-| `perasCertBoost` | 15 |
-| `perasTargetCommitteeSize` | 900 |
-| `perasBootstrapRound` | unset (`nil`) |
-| `perasQuorumThresholdSafetyMargin` | 0.1 |
+| Ledger name | Proposed initial setting | Praos equivalent today | Basis |
+| :---- | :---- | :---- | :---- |
+| `maxEndorserBlockTxsSize` | 260,000 bytes | 90,112 bytes per block (`maxBlockBodySize`) | The networking team's conservative size before the egress scheduler. About twice Praos transaction-byte capacity |
+| `maxEndorserBlockReferencesSize` | 40,000 bytes | New in Leios | Caps an EB at about 1,111 transactions |
+| `maxEndorserBlockExecutionUnits[memory]` | 390,000,000 memory units | 72,000,000 per block | A full 260,000-byte EB of script-dense transactions |
+| `maxEndorserBlockExecutionUnits[steps]` | 153,000,000,000 steps | 20,000,000,000 per block | As for memory |
+| `maxRefScriptSizePerEndorserBlock` | 4,000,000 bytes | 1,048,576 bytes per block | Covers the densest mainnet block scaled to a full EB. Benchmark pending |
+| `leiosAnnouncementPeriodLength` | 1,000 ms | New in Leios | CIP-0164's bound for headers to cross the network |
+| `leiosVotePeriodLength` | 4,000 ms | New in Leios | CIP-0164: 7 s from announcement to receive and validate an EB |
+| `leiosDiffusionPeriodLength` | 7,000 ms | New in Leios | CIP-0164: meets its diffusion condition with margin |
+| `leiosCommitteeSize` | 600 seats | New in Leios | Covers about 95% of active stake, 20 points above the quorum |
+| `leiosQuorumStakeThreshold` | 0.75 of total active stake | New in Leios | CIP-0164 |
+
+The timing values give 3 × 1,000 + 4,000 + 7,000 = 14,000 ms, within the 19-second joint limit of LLS-03. Per-transaction limits stay as they are today.
+
+### 12.2 Stake pool rewards
+
+| Ledger name | Initial setting | Effect |
+| :---- | :---- | :---- |
+| `minPoolMargin` | 0 | No margin floor: pool rewards are calculated as today |
+| `maxPledgeLeverage` | Unset (null) | No leverage cap: the existing pledge calculation stays in effect until governance sets a value |
+
+### 12.3 Reference-script parameters
+
+**Awaiting the Parameters Committee's recommendation.** The table gives the values fixed in the Conway ledger for comparison.
+
+| Ledger name | Conway value | Initial setting |
+| :---- | :---- | :---- |
+| `maxRefScriptSizePerTx` | 204,800 bytes (200 KiB) | Awaiting recommendation |
+| `maxRefScriptSizePerBlock` | 1,048,576 bytes (1 MiB) | Awaiting recommendation |
+| `refScriptCostStride` | 25,600 bytes (25 KiB) | Awaiting recommendation |
+| `refScriptCostMultiplier` | 1.2 | Awaiting recommendation |
+| `minFeeRefScriptCostPerByte` (existing, already governable) | 15 lovelace per byte | Unchanged unless governance changes it |
 
 ---
 
-## 13. Open issues, prioritized
+## 13. Open issues
 
-Ordered by what they block. Each names the decision, who owns it, and where it should be settled. Downstream drafting work, such as transcribing the agreed changes into the constitution itself, is out of scope here and tracked separately.
+**1. No specification states the governance grouping of any parameter.** CIP-0164, CIP-0023 and CIP-0050 are silent on it, and the placement comes from the ledger alone. The CIPs should carry it, as the reference other implementers build against. Owner: the CIP authors. Venue: CIPs.
 
-**1. No specification states the governance grouping of any parameter.** CIP-0164, CIP-0023, CIP-0050 and CIP-0140 are all silent on it, and the placement comes from the ledger alone. The CIPs should carry it, as the reference other implementers build against. Separately, an open question for the Parameters Committee: is the grouping as implemented the one they want? Owner: the CIP authors for the omission, the Parameters Committee for the grouping itself. Venue: CIPs.
+**2. CIP-0164 states the timing parameters in seconds; on chain they are milliseconds.** This document writes milliseconds throughout. CIP-0164 is unchanged since `a2cac180`, so a follow-up PR is still needed. Owner: CIP-0164 authors. Venue: CIPs.
 
-**2. CIP-0164 states the timing parameters in seconds; on chain they are milliseconds.** Routine alignment, blocking nothing here, since this document writes milliseconds throughout and the ledger types all three `Milliseconds32`. The CIP's Units column will be updated to give the unit the value is carried in. CIPs#1250 merged on 2026-09-15 with the units still in seconds, so this needs a follow-up CIP-0164 PR. Owner: CIP-0164 authors. Venue: CIPs.
+**3. Reference-script initial settings.** Awaiting the Parameters Committee's recommendation (Section 12.3). Owner: Parameters Committee.
 
-**3. `minPoolMargin`.** Introduced in the Dijkstra era, inactive until the intra-era hard fork to PV13. Should it be introduced in the Constitution at this time (Section 8)? Owner: Parameters Committee. Venue: this document's review.
-
-**4. The Peras parameters.** Merged (ledger PR #6067) and introduced in the Dijkstra era, inactive until the intra-era hard fork to PV13. Names, keys and groups are settled, so the decision no longer waits on the implementation. Should they be introduced in the Constitution at this time (Section 10)? Owner: Tweag by Modus Create as Peras owner. Venue: cardano-node#6634.
+**4. Leios initial settings on the hard-fork node.** The proposed set is to be run in full on the hard-fork node before the genesis file is fixed, including the 4,000,000-byte reference-script limit per EB (Section 12.1). Owner: IO.
 
 ### Closed
 
----
+- **`minPoolMargin` in the constitution update.** Included. The reward logic is implemented (ledger issue [#5954](https://github.com/IntersectMBO/cardano-ledger/issues/5954), closed) and activates at v12 (Section 8).
+- **The Peras parameters.** Not included. Following the Parameters Committee's recommendation of 2026-10-15, they go in a separate amendment before their activation at the intra-era v13 (Section 10).
+- **Guardrail values.** All agreed and stated in CAP-12 v8 (Section 11).
